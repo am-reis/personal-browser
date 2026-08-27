@@ -1,0 +1,42 @@
+{
+  "name": "secure-browser-ts",
+  "version": "1.0.0",
+  "description": "Screenshot-protected browser wrapper in TypeScript",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc && cpx \"src/index.html\" dist",
+    "start": "npm run build && electron .",
+    "make": "npm run build && electron-builder"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "cpx": "^1.5.0",
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.3",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "@types/electron": "^1.4.38",
+    "electron-log": "^5.4.4"
+  },
+  "build": {
+    "appId": "com.securebrowser.app",
+    "productName": "ReisWebBrowser",
+    "directories": {
+      "output": "out"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  }
+}

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reis - Personal browser</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Ensure main body layout handles flex rows properly */
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      margin: 0;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #e8eaed;
+    }
+
+    /* Tab Bar */
+    #tab-bar {
+      height: 36px;
+      display: flex;
+      align-items: flex-end;
+      padding: 4px 8px 0 8px;
+      gap: 4px;
+      background-color: #dee1e6;
+      user-select: none;
+    }
+    .tab {
+      height: 32px;
+      max-width: 200px;
+      min-width: 120px;
+      background: #cbcfd5;
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #f1f3f4;
+      font-weight: 500;
+    }
+    .tab-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tab-close {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+    .tab-close:hover {
+      background-color: rgba(0, 0, 0, 0.15);
+    }
+    #btn-new-tab {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    #btn-new-tab:hover {
+      background-color: rgba(0, 0, 0, 0.1);
+    }
+
+    /* Navigation Toolbar */
+    #toolbar {
+      height: 44px;
+      background-color: #f1f3f4;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      gap: 6px;
+      border-bottom: 1px solid #dadce0;
+      position: relative;
+    }
+    button {
+      background: none;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover {
+      background-color: #e0e2e5;
+    }
+    #url-bar {
+      flex: 1;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 15px;
+      border: 1px solid #dadce0;
+      outline: none;
+      font-size: 14px;
+    }
+    #url-bar:focus {
+      border-color: #1a73e8;
+      background-color: #fff;
+    }
+    #btn-menu {
+      font-weight: bold;
+      font-size: 18px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    /* Chrome-Style Dropdown Menu */
+    #chrome-menu {
+      position: absolute;
+      top: 40px;
+      right: 10px;
+      width: 240px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      border: 1px solid #dadce0;
+      display: none;
+      flex-direction: column;
+      padding: 6px 0;
+      z-index: 9999;
+    }
+    #chrome-menu.show {
+      display: flex;
+    }
+    .menu-item {
+      padding: 8px 16px;
+      font-size: 13px;
+      color: #202124;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .menu-item:hover {
+      background-color: #f1f3f4;
+    }
+    .menu-item .shortcut {
+      color: #70757a;
+      font-size: 11px;
+    }
+    .menu-divider {
+      height: 1px;
+      background-color: #e8eaed;
+      margin: 4px 0;
+    }
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 16px;
+      font-size: 13px;
+    }
+    .zoom-btn-group {
+      display: flex;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .zoom-btn-group button {
+      padding: 2px 10px;
+      font-size: 14px;
+    }
+
+    /* Webview Container */
+    #views-container {
+      flex: 1;
+      position: relative;
+    }
+    webview {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+    }
+    webview.active {
+      display: flex;
+    }
+
+    /* ----- Find on page -> */
+    /* Find in Page Floating Bar */
+  #find-bar {
+    position: absolute;
+    top: 8px;
+    right: 20px;
+    background: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: none;
+    align-items: center;
+    padding: 4px 8px;
+    gap: 6px;
+    z-index: 10000;
+  }
+  #find-bar.show {
+    display: flex;
+  }
+  #find-input {
+    border: none;
+    outline: none;
+    font-size: 13px;
+    width: 160px;
+    padding: 4px;
+  }
+  .find-count {
+    font-size: 12px;
+    color: #5f6368;
+    min-width: 45px;
+    text-align: center;
+  }
+  .find-btn {
+    padding: 2px 6px;
+    font-size: 12px;
+    border-radius: 4px;
+  } 
+  /* —————> Faavourits—— */
+  /* Star Icon Button in URL Bar Wrapper */
+  #url-bar-container {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  #url-bar {
+    width: 100%;
+    padding-right: 32px; /* space for star button */
+  }
+  #btn-star {
+    position: absolute;
+    right: 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #5f6368;
+    padding: 2px 4px;
+    border-radius: 50%;
+  }
+  #btn-star.starred {
+    color: #f4b400; /* Yellow star when active */
+  }
+
+  /* Bookmarks Bar */
+#bookmarks-bar {
+    height: 32px;
+    min-height: 32px; /* Prevents container collapse */
+    background-color: #f1f3f4;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 6px;
+    border-bottom: 1px solid #dadce0;
+    overflow-x: auto;
+    user-select: none;
+  }
+
+.bookmark-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    color: #3c4043;
+    background: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bookmark-item:hover {
+    background-color: #e8eaed;
+  }
+
+  /* Ensure webview container takes remaining height below bookmarks bar */
+  #views-container {
+    flex: 1;
+    position: relative;
+  }
+
+  .bookmark-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  font-size: 12px;
+  color: #3c4043;
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 180px;
+  user-select: none;
+}
+ 
+.bookmark-favicon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 2px;
+}
+
+.bookmark-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Bookmark Context Menu */
+  #bookmark-context-menu {
+    position: absolute;
+    background: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: none;
+    flex-direction: column;
+    padding: 4px 0;
+    z-index: 20000;
+    min-width: 140px;
+  }
+  #bookmark-context-menu.show {
+    display: flex;
+  }
+  .context-item {
+    padding: 8px 14px;
+    font-size: 12px;
+    color: #202124;
+    cursor: pointer;
+  }
+  .context-item:hover {
+    background-color: #f1f3f4;
+  }
+  .context-item.delete {
+    color: #d93025;
+  }
+  /* <————Favourits——*/
+  </style>
+</head>
+<body>
+
+  <!-- Tab Bar -->
+  <div id="tab-bar">
+    <div id="tabs-list" style="display:flex; gap:4px;"></div>
+    <button id="btn-new-tab" title="New Tab (Ctrl+T)">+</button>
+  </div>
+
+  <!-- Navigation Toolbar -->
+  <div id="toolbar">
+    <button id="btn-back" title="Back (Alt+Left)">←</button>
+    <button id="btn-forward" title="Forward (Alt+Right)">→</button>
+    <button id="btn-reload" title="Reload (Ctrl+R)">↻</button>
+    <div id="url-bar-container">
+      <input type="text" id="url-bar" placeholder="Search or enter web address" />
+      <button id="btn-star" title="Bookmark this tab">☆</button>
+    </div>
+    <button id="btn-menu" title="Customize and control browser">⋮</button>
+
+    <!-- Chrome Dropdown Menu -->
+    <div id="chrome-menu">
+      <div class="menu-item" id="menu-new-tab">
+        <span>New Tab</span>
+        <span class="shortcut">Ctrl+T</span>
+      </div>
+      <div id="menu-history" class="menu-item">History</div>
+      <div id="menu-bookmarks" class="menu-item">Bookmarks <span class="shortcut">Ctrl+Shift+O</span></div>
+      <div class="menu-divider"></div>
+      <div class="zoom-controls">
+        <span>Zoom</span>
+        <div class="zoom-btn-group">
+          <button id="menu-zoom-out">-</button>
+          <span id="zoom-level" style="line-height: 24px; padding: 0 6px;">100%</span>
+          <button id="menu-zoom-in">+</button>
+        </div>
+      </div>
+      <div class="menu-divider"></div>
+      <div class="menu-item" id="menu-print">
+        <span>Print...</span>
+        <span class="shortcut">Ctrl+P</span>
+      </div>
+      <div class="menu-item" id="menu-find">
+        <span>Find on Page</span>
+        <span class="shortcut">Ctrl+F</span>
+      </div>
+      <div class="menu-divider"></div>
+      <div class="menu-item" id="menu-devtools">
+        <span>Developer Tools</span>
+        <span class="shortcut">F12 / Ctrl+Shift+I</span>
+      </div>
+      <div class="menu-divider"></div>
+      <div class="menu-item" id="menu-close-tab">
+        <span>Close Tab</span>
+        <span class="shortcut">Ctrl+W</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Favourits bar -->
+  <div id="bookmarks-bar"></div>
+
+  <!-- Webview Container --> 
+  <div id="views-container">
+    <div id="find-bar">
+      <input type="text" id="find-input" placeholder="Find in page..." />
+      <span id="find-count" class="find-count">0/0</span>
+      <button id="find-prev" class="find-btn" title="Previous (Shift+Enter)">▲</button>
+      <button id="find-next" class="find-btn" title="Next (Enter)">▼</button>
+      <button id="find-close" class="find-btn" title="Close (Esc)">✕</button>
+    </div>  
+  </div>
+
+  <!-- Add this HTML right before </body> in index.html -->
+  <div id="bookmark-context-menu">
+    <div class="context-item" id="ctx-edit-bookmark">Edit Title</div>
+    <div class="context-item delete" id="ctx-delete-bookmark">Delete</div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
