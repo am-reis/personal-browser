@@ -6,11 +6,11 @@ import { safeWebviewCall } from '../webview-utils';
 
 let selectedBookmarkUrl: string | null = null;
 
-export function updateStarButtonUI(url: string): void {
+export async function updateStarButtonUI(url: string): Promise<void> {
   const starBtn = getStarBtn();
   if (!starBtn) return;
 
-  if (isBookmarked(url)) {
+  if (await isBookmarked(url)) {
     starBtn.textContent = '★';
     starBtn.classList.add('starred');
   } else {
@@ -19,12 +19,12 @@ export function updateStarButtonUI(url: string): void {
   }
 }
 
-export function renderBookmarksBar(): void {
+export async function renderBookmarksBar(): Promise<void> {
   const bar = getBookmarksBar();
   if (!bar) return;
 
   bar.innerHTML = '';
-  const bookmarks = getStoredBookmarks();
+  const bookmarks = await getStoredBookmarks();
 
   bookmarks.forEach(bm => {
     const item = document.createElement('div');
@@ -53,14 +53,14 @@ export function renderBookmarksBar(): void {
   });
 }
 
-export function openBookmarksPage(): void {
-  const bookmarksHtml = generateBookmarksPageHtml();
+export async function openBookmarksPage(): Promise<void> {
+  const bookmarksHtml = await generateBookmarksPageHtml();
   const encodedUri = 'data:text/html;charset=utf-8,' + encodeURIComponent(bookmarksHtml);
   createTab(encodedUri);
 }
 
-export function generateBookmarksPageHtml(): string {
-  const bookmarks = getStoredBookmarks();
+export async function generateBookmarksPageHtml(): Promise<string> {
+  const bookmarks = await getStoredBookmarks();
   const rows = bookmarks.map(item => {
     const iconUrl = item.faviconUrl || getFaviconUrl(item.url);
     return `
@@ -142,18 +142,21 @@ export function initBookmarks(): void {
 
   const ctxEdit = getCtxEdit();
   if (ctxEdit) {
-    ctxEdit.addEventListener('click', (e) => {
+    ctxEdit.addEventListener('click', async (e) => {
       e.stopPropagation();
       if (!selectedBookmarkUrl) return;
 
-      const bookmarks = getStoredBookmarks();
+      const bookmarks = await getStoredBookmarks();
       const target = bookmarks.find(b => b.url === selectedBookmarkUrl);
-      if (!target) return;
+      if (!target) {
+        hideBookmarkContextMenu();
+        return;
+      }
 
       const newTitle = prompt('Edit Bookmark Title:', target.title);
       if (newTitle !== null && newTitle.trim() !== '') {
         target.title = newTitle.trim();
-        localStorage.setItem('browser_bookmarks', JSON.stringify(bookmarks));
+        await window.dataAPI.setBookmarks(bookmarks);
         renderBookmarksBar();
       }
       hideBookmarkContextMenu();
@@ -162,13 +165,13 @@ export function initBookmarks(): void {
 
   const ctxDelete = getCtxDelete();
   if (ctxDelete) {
-    ctxDelete.addEventListener('click', (e) => {
+    ctxDelete.addEventListener('click', async (e) => {
       e.stopPropagation();
       if (!selectedBookmarkUrl) return;
 
-      let bookmarks = getStoredBookmarks();
-      bookmarks = bookmarks.filter(b => b.url !== selectedBookmarkUrl);
-      localStorage.setItem('browser_bookmarks', JSON.stringify(bookmarks));
+      const bookmarks = await getStoredBookmarks();
+      const updated = bookmarks.filter(b => b.url !== selectedBookmarkUrl);
+      await window.dataAPI.setBookmarks(updated);
 
       renderBookmarksBar();
 

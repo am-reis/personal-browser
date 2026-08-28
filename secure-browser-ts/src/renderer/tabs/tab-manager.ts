@@ -2,7 +2,8 @@ import { tabsList, viewsContainer, urlBar } from '../dom';
 import { tabs, TabData, activeTabId, setActiveTabId, USER_AGENT } from '../state';
 import { attachFindInPageListener, closeFindBar } from '../find/find-bar';
 import { updateStarButtonUI } from '../bookmarks/ui';
-import { saveHistoryEntry } from '../history/store';
+import { saveHistoryEntry, clearHistory } from '../history/store';
+import { generateHistoryPageHtml, CLEAR_HISTORY_FRAGMENT } from '../history/page-template';
 import { updateZoomDisplay } from '../zoom/zoom-controls';
 import { safeWebviewCall } from '../webview-utils';
 
@@ -47,23 +48,32 @@ export function createTab(url: string = 'https://1.1.1.1/help'): void {
     const titleSpan = tabElem.querySelector('.tab-title') as HTMLSpanElement;
     if (titleSpan) titleSpan.textContent = e.title || 'Untitled';
 
-    const currentUrl = webview.getURL();
+    const currentUrl = safeWebviewCall(webview, w => w.getURL(), '');
     if (currentUrl && !currentUrl.startsWith('data:')) {
-      saveHistoryEntry(currentUrl, e.title);
+      void saveHistoryEntry(currentUrl, e.title);
     }
   });
 
   webview.addEventListener('did-navigate', (e: any) => {
     if (activeTabId === tabId) {
       urlBar.value = e.url;
-      updateStarButtonUI(e.url);
+      void updateStarButtonUI(e.url);
     }
-    saveHistoryEntry(e.url, webview.getTitle());
+    void saveHistoryEntry(e.url, safeWebviewCall(webview, w => w.getTitle(), ''));
   });
 
   webview.addEventListener('did-navigate-in-page', (e: any) => {
+    if (typeof e.url === 'string' && e.url.endsWith(CLEAR_HISTORY_FRAGMENT)) {
+      clearHistory()
+        .then(() => generateHistoryPageHtml())
+        .then(html => {
+          webview.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+        });
+      return;
+    }
+
     if (activeTabId === tabId) urlBar.value = e.url;
-    saveHistoryEntry(e.url, webview.getTitle());
+    void saveHistoryEntry(e.url, safeWebviewCall(webview, w => w.getTitle(), ''));
   });
 
   webview.addEventListener('new-window', (e: any) => {
@@ -85,7 +95,7 @@ export function switchTab(tabId: string): void {
       const currentUrl = safeWebviewCall(t.webview, wv => wv.getURL(), '') || t.webview.getAttribute('src') || '';
       urlBar.value = currentUrl;
       updateZoomDisplay(t.zoomFactor);
-      updateStarButtonUI(currentUrl);
+      void updateStarButtonUI(currentUrl);
     } else {
       t.tabElem.classList.remove('active');
       t.webview.classList.remove('active');

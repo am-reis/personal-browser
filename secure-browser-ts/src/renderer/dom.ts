@@ -18,6 +18,7 @@ export const menuZoomOut = document.getElementById('menu-zoom-out') as HTMLButto
 
 export const menuHistoryBtn = document.getElementById('menu-history') as HTMLDivElement;
 export const menuBookmarksBtn = document.getElementById('menu-bookmarks') as HTMLDivElement | null;
+export const menuLockBtn = document.getElementById('menu-lock') as HTMLDivElement | null;
 
 export const zoomLevelText = document.getElementById('zoom-level') as HTMLSpanElement;
 

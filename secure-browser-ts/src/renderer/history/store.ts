@@ -1,32 +1,26 @@
 import { HistoryEntry } from '../../shared/types';
 
-export function getStoredHistory(): HistoryEntry[] {
+export async function getStoredHistory(): Promise<HistoryEntry[]> {
   try {
-    const data = localStorage.getItem('browser_history');
-    return data ? JSON.parse(data) : [];
+    return await window.dataAPI.getHistory();
   } catch {
     return [];
   }
 }
 
-export function saveHistoryEntry(url: string, title: string): void {
+export async function saveHistoryEntry(url: string, title: string): Promise<void> {
   if (!url || url.startsWith('data:') || url === 'about:blank') return;
-
-  const history = getStoredHistory();
-  const newEntry: HistoryEntry = {
-    url,
-    title: title || url,
-    timestamp: Date.now(),
-  };
-
-  if (history.length > 0 && history[0].url === url) {
-    history[0].timestamp = newEntry.timestamp;
-    history[0].title = newEntry.title;
-  } else {
-    history.unshift(newEntry);
+  try {
+    await window.dataAPI.saveHistoryEntry(url, title);
+  } catch {
+    // best-effort; a failed history write shouldn't break navigation
   }
+}
 
-  if (history.length > 1000) history.pop();
-
-  localStorage.setItem('browser_history', JSON.stringify(history));
+export async function clearHistory(): Promise<void> {
+  try {
+    await window.dataAPI.clearHistory();
+  } catch {
+    // best-effort
+  }
 }

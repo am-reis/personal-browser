@@ -14,6 +14,24 @@ export function registerWebviewPreload(): void {
   });
 }
 
+export function createLockWindow(): BrowserWindow {
+  const win = new BrowserWindow({
+    width: 380,
+    height: 420,
+    resizable: false,
+    autoHideMenuBar: true,
+    title: 'Secure Browser',
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+      preload: path.join(__dirname, '..', 'lock', 'preload.js')
+    }
+  });
+
+  win.loadFile(path.join(__dirname, '..', 'lock', 'index.html'));
+  return win;
+}
+
 export function createMainWindow(): BrowserWindow {
   const win = new BrowserWindow({
     width: 1280,
@@ -23,7 +41,8 @@ export function createMainWindow(): BrowserWindow {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      webviewTag: true
+      webviewTag: true,
+      preload: path.join(__dirname, '..', 'preload', 'app-bridge.js')
     }
   });
 

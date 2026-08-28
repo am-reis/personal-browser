@@ -1,4 +1,4 @@
-import { btnMenu, chromeMenu, menuNewTab, menuPrint, menuFind, menuDevtools, menuCloseTab, menuZoomIn, menuZoomOut, menuHistoryBtn } from '../dom';
+import { btnMenu, chromeMenu, menuNewTab, menuPrint, menuFind, menuDevtools, menuCloseTab, menuZoomIn, menuZoomOut, menuHistoryBtn, menuLockBtn } from '../dom';
 import { activeTabId, getActiveWebview } from '../state';
 import { createTab, closeTab } from '../tabs/tab-manager';
 import { toggleDevTools } from '../webview-actions';
@@ -57,6 +57,13 @@ export function initChromeMenu(): void {
     menuHistoryBtn.addEventListener('click', () => {
       if (chromeMenu) chromeMenu.classList.remove('show');
       openHistoryPage();
+    });
+  }
+
+  if (menuLockBtn) {
+    menuLockBtn.addEventListener('click', () => {
+      if (chromeMenu) chromeMenu.classList.remove('show');
+      window.dataAPI.requestLock();
     });
   }
 }

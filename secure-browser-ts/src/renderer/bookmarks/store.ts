@@ -12,22 +12,21 @@ export function getFaviconUrl(pageUrl: string): string {
   }
 }
 
-export function getStoredBookmarks(): BookmarkEntry[] {
+export async function getStoredBookmarks(): Promise<BookmarkEntry[]> {
   try {
-    const data = localStorage.getItem('browser_bookmarks');
-    return data ? JSON.parse(data) : [];
+    return await window.dataAPI.getBookmarks();
   } catch {
     return [];
   }
 }
 
-export function isBookmarked(url: string): boolean {
+export async function isBookmarked(url: string): Promise<boolean> {
   if (!url || url.startsWith('data:')) return false;
-  const bookmarks = getStoredBookmarks();
+  const bookmarks = await getStoredBookmarks();
   return bookmarks.some(b => b.url === url);
 }
 
-export function toggleBookmark(onChanged: (url: string) => void): void {
+export async function toggleBookmark(onChanged: (url: string) => void): Promise<void> {
   const wv = getActiveWebview();
   if (!wv) return;
 
@@ -36,17 +35,13 @@ export function toggleBookmark(onChanged: (url: string) => void): void {
 
   if (!currentUrl || currentUrl.startsWith('data:')) return;
 
-  let bookmarks = getStoredBookmarks();
-  if (isBookmarked(currentUrl)) {
-    bookmarks = bookmarks.filter(b => b.url !== currentUrl);
-  } else {
-    bookmarks.push({
-      url: currentUrl,
-      title: currentTitle,
-      faviconUrl: getFaviconUrl(currentUrl)
-    });
-  }
+  const bookmarks = await getStoredBookmarks();
+  const alreadyBookmarked = bookmarks.some(b => b.url === currentUrl);
 
-  localStorage.setItem('browser_bookmarks', JSON.stringify(bookmarks));
+  const updated = alreadyBookmarked
+    ? bookmarks.filter(b => b.url !== currentUrl)
+    : [...bookmarks, { url: currentUrl, title: currentTitle, faviconUrl: getFaviconUrl(currentUrl) }];
+
+  await window.dataAPI.setBookmarks(updated);
   onChanged(currentUrl);
 }

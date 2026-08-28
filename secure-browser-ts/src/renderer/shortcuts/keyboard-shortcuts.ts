@@ -29,6 +29,9 @@ export function initKeyboardShortcuts(): void {
     } else if (isCmdOrCtrl && e.shiftKey && e.key.toLowerCase() === 'o') {
       e.preventDefault();
       openBookmarksPage();
+    } else if (isCmdOrCtrl && e.shiftKey && e.key.toLowerCase() === 'l') {
+      e.preventDefault();
+      window.dataAPI.requestLock();
     } else if ((isCmdOrCtrl && e.key.toLowerCase() === 'r') || e.key === 'F5') {
       e.preventDefault();
       const wv = getActiveWebview();
