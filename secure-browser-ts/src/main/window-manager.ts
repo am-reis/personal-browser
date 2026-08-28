@@ -1,0 +1,37 @@
+import { app, BrowserWindow, session } from 'electron';
+import * as path from 'path';
+import { hardenSession } from './session-hardening';
+
+// Attach the privacy-defense preload to every <webview> tag created in any window.
+// NOTE: contextIsolation is kept true here (the original code disabled it for
+// webviews, which defeated the isolation set on the host window).
+export function registerWebviewPreload(): void {
+  app.on('web-contents-created', (_event, contents) => {
+    contents.on('will-attach-webview', (_wawevent, webPreferences, _params) => {
+      webPreferences.preload = path.join(__dirname, '..', 'preload', 'privacy-defenses.js');
+      webPreferences.contextIsolation = true;
+    });
+  });
+}
+
+export function createMainWindow(): BrowserWindow {
+  const win = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    title: 'Secure Browser',
+    autoHideMenuBar: true,
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+      webviewTag: true
+    }
+  });
+
+  win.setContentProtection(true);
+
+  hardenSession(session.defaultSession);
+
+  win.loadFile(path.join(__dirname, '..', 'index.html'));
+
+  return win;
+}

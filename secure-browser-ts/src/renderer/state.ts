@@ -1,0 +1,25 @@
+export interface TabData {
+  id: string;
+  tabElem: HTMLDivElement;
+  webview: Electron.WebviewTag;
+  zoomFactor: number;
+}
+
+export const USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+
+export const tabs: TabData[] = [];
+export let activeTabId: string | null = null;
+
+export function setActiveTabId(id: string | null): void {
+  activeTabId = id;
+}
+
+export function getActiveTab(): TabData | undefined {
+  return tabs.find(t => t.id === activeTabId);
+}
+
+export function getActiveWebview(): Electron.WebviewTag | null {
+  const activeObj = getActiveTab();
+  return activeObj ? activeObj.webview : null;
+}

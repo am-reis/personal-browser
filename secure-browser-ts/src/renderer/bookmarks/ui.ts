@@ -1,0 +1,180 @@
+import { escapeHtml, getStarBtn, getBookmarksBar, getCtxMenu, getCtxEdit, getCtxDelete, chromeMenu, menuBookmarksBtn } from '../dom';
+import { getActiveWebview } from '../state';
+import { getStoredBookmarks, getFaviconUrl, isBookmarked, toggleBookmark } from './store';
+import { createTab } from '../tabs/tab-manager';
+
+let selectedBookmarkUrl: string | null = null;
+
+export function updateStarButtonUI(url: string): void {
+  const starBtn = getStarBtn();
+  if (!starBtn) return;
+
+  if (isBookmarked(url)) {
+    starBtn.textContent = '★';
+    starBtn.classList.add('starred');
+  } else {
+    starBtn.textContent = '☆';
+    starBtn.classList.remove('starred');
+  }
+}
+
+export function renderBookmarksBar(): void {
+  const bar = getBookmarksBar();
+  if (!bar) return;
+
+  bar.innerHTML = '';
+  const bookmarks = getStoredBookmarks();
+
+  bookmarks.forEach(bm => {
+    const item = document.createElement('div');
+    item.className = 'bookmark-item';
+    item.title = `${bm.title}\n${bm.url}`;
+
+    const iconUrl = bm.faviconUrl || getFaviconUrl(bm.url);
+
+    item.innerHTML = `
+      ${iconUrl ? `<img src="${escapeHtml(iconUrl)}" class="bookmark-favicon" width="16" height="16" alt="" onerror="this.style.display='none'"/>` : ''}
+      <span class="bookmark-title">${escapeHtml(bm.title || bm.url)}</span>
+    `;
+
+    item.addEventListener('click', () => {
+      const wv = getActiveWebview();
+      if (wv) wv.loadURL(bm.url);
+    });
+
+    item.addEventListener('contextmenu', (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      showBookmarkContextMenu(e.clientX, e.clientY, bm.url);
+    });
+
+    bar.appendChild(item);
+  });
+}
+
+export function openBookmarksPage(): void {
+  const bookmarksHtml = generateBookmarksPageHtml();
+  const encodedUri = 'data:text/html;charset=utf-8,' + encodeURIComponent(bookmarksHtml);
+  createTab(encodedUri);
+}
+
+export function generateBookmarksPageHtml(): string {
+  const bookmarks = getStoredBookmarks();
+  const rows = bookmarks.map(item => {
+    const iconUrl = item.faviconUrl || getFaviconUrl(item.url);
+    return `
+    <tr>
+      <td style="padding: 12px; width: 24px;">
+        ${iconUrl ? `<img src="${escapeHtml(iconUrl)}" width="16" height="16" style="vertical-align: middle;" />` : ''}
+      </td>
+      <td style="padding: 12px;">
+        <a href="${escapeHtml(item.url)}" style="color: #1a0dab; text-decoration: none; font-size: 14px; font-weight: 500;">
+          ${escapeHtml(item.title)}
+        </a>
+      </td>
+      <td style="color: #70757a; font-size: 12px; padding: 12px; word-break: break-all;">${escapeHtml(item.url)}</td>
+    </tr>
+    `;
+  }).join('');
+
+  return `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <title>Bookmarks</title>
+      <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 40px; background: #f8f9fa; color: #202124; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        h1 { font-weight: 400; margin-bottom: 20px; font-size: 24px; }
+        table { width: 100%; border-collapse: collapse; }
+        tr:hover { background-color: #f1f3f4; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <h1>Bookmarks</h1>
+        <table>
+          ${rows || '<tr><td colspan="3" style="padding: 20px; text-align: center; color: #5f6368;">No bookmarks added yet.</td></tr>'}
+        </table>
+      </div>
+    </body>
+    </html>
+  `;
+}
+
+/* Bookmark context menu */
+
+export function hideBookmarkContextMenu(): void {
+  const ctxMenu = getCtxMenu();
+  if (ctxMenu) ctxMenu.classList.remove('show');
+  selectedBookmarkUrl = null;
+}
+
+export function showBookmarkContextMenu(x: number, y: number, url: string): void {
+  const ctxMenu = getCtxMenu();
+  if (!ctxMenu) return;
+
+  selectedBookmarkUrl = url;
+  ctxMenu.style.left = `${x}px`;
+  ctxMenu.style.top = `${y}px`;
+  ctxMenu.classList.add('show');
+}
+
+export function initBookmarks(): void {
+  const starBtn = getStarBtn();
+  if (starBtn) {
+    starBtn.addEventListener('click', () => {
+      toggleBookmark((url) => {
+        updateStarButtonUI(url);
+        renderBookmarksBar();
+      });
+    });
+  }
+
+  if (menuBookmarksBtn) {
+    menuBookmarksBtn.addEventListener('click', () => {
+      if (chromeMenu) chromeMenu.classList.remove('show');
+      openBookmarksPage();
+    });
+  }
+
+  const ctxEdit = getCtxEdit();
+  if (ctxEdit) {
+    ctxEdit.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!selectedBookmarkUrl) return;
+
+      const bookmarks = getStoredBookmarks();
+      const target = bookmarks.find(b => b.url === selectedBookmarkUrl);
+      if (!target) return;
+
+      const newTitle = prompt('Edit Bookmark Title:', target.title);
+      if (newTitle !== null && newTitle.trim() !== '') {
+        target.title = newTitle.trim();
+        localStorage.setItem('browser_bookmarks', JSON.stringify(bookmarks));
+        renderBookmarksBar();
+      }
+      hideBookmarkContextMenu();
+    });
+  }
+
+  const ctxDelete = getCtxDelete();
+  if (ctxDelete) {
+    ctxDelete.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!selectedBookmarkUrl) return;
+
+      let bookmarks = getStoredBookmarks();
+      bookmarks = bookmarks.filter(b => b.url !== selectedBookmarkUrl);
+      localStorage.setItem('browser_bookmarks', JSON.stringify(bookmarks));
+
+      renderBookmarksBar();
+
+      const wv = getActiveWebview();
+      if (wv) updateStarButtonUI(wv.getURL());
+
+      hideBookmarkContextMenu();
+    });
+  }
+}

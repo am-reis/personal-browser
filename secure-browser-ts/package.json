@@ -2,7 +2,7 @@
   "name": "secure-browser-ts",
   "version": "1.0.0",
   "description": "Screenshot-protected browser wrapper in TypeScript",
-  "main": "dist/main.js",
+  "main": "dist/main/index.js",
   "scripts": {
     "build": "tsc && cpx \"src/index.html\" dist",
     "start": "npm run build && electron .",
