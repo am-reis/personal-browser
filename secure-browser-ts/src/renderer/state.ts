@@ -1,3 +1,8 @@
+// Type-only import: pulls in Electron's ambient `Electron.*` type namespace
+// (e.g. Electron.WebviewTag) without emitting any runtime code or bundling
+// Node-only APIs into the renderer.
+import type {} from 'electron';
+
 export interface TabData {
   id: string;
   tabElem: HTMLDivElement;
