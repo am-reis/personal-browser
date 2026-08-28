@@ -1,6 +1,7 @@
 import { urlBar, btnBack, btnForward, btnReload, btnNewTab } from '../dom';
 import { getActiveWebview } from '../state';
 import { createTab } from '../tabs/tab-manager';
+import { safeWebviewCall } from '../webview-utils';
 
 export function initNavigation(): void {
   if (urlBar) {
@@ -11,7 +12,7 @@ export function initNavigation(): void {
           inputUrl = 'https://' + inputUrl;
         }
         const wv = getActiveWebview();
-        if (wv) wv.loadURL(inputUrl);
+        safeWebviewCall(wv, w => w.loadURL(inputUrl), undefined);
       }
     });
   }
@@ -19,21 +20,21 @@ export function initNavigation(): void {
   if (btnBack) {
     btnBack.addEventListener('click', () => {
       const wv = getActiveWebview();
-      if (wv && wv.canGoBack()) wv.goBack();
+      safeWebviewCall(wv, w => { if (w.canGoBack()) w.goBack(); }, undefined);
     });
   }
 
   if (btnForward) {
     btnForward.addEventListener('click', () => {
       const wv = getActiveWebview();
-      if (wv && wv.canGoForward()) wv.goForward();
+      safeWebviewCall(wv, w => { if (w.canGoForward()) w.goForward(); }, undefined);
     });
   }
 
   if (btnReload) {
     btnReload.addEventListener('click', () => {
       const wv = getActiveWebview();
-      if (wv) wv.reload();
+      safeWebviewCall(wv, w => w.reload(), undefined);
     });
   }
 

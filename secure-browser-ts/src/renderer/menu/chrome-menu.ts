@@ -6,6 +6,7 @@ import { openFindBar } from '../find/find-bar';
 import { setZoom } from '../zoom/zoom-controls';
 import { openHistoryPage } from '../history/ui';
 import { hideBookmarkContextMenu } from '../bookmarks/ui';
+import { safeWebviewCall } from '../webview-utils';
 
 export function initChromeMenu(): void {
   if (btnMenu && chromeMenu) {
@@ -27,7 +28,7 @@ export function initChromeMenu(): void {
   if (menuPrint) {
     menuPrint.addEventListener('click', () => {
       const wv = getActiveWebview();
-      if (wv) wv.print();
+      safeWebviewCall(wv, w => w.print(), undefined);
     });
   }
 

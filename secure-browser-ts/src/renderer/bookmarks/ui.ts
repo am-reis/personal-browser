@@ -2,6 +2,7 @@ import { escapeHtml, getStarBtn, getBookmarksBar, getCtxMenu, getCtxEdit, getCtx
 import { getActiveWebview } from '../state';
 import { getStoredBookmarks, getFaviconUrl, isBookmarked, toggleBookmark } from './store';
 import { createTab } from '../tabs/tab-manager';
+import { safeWebviewCall } from '../webview-utils';
 
 let selectedBookmarkUrl: string | null = null;
 
@@ -39,7 +40,7 @@ export function renderBookmarksBar(): void {
 
     item.addEventListener('click', () => {
       const wv = getActiveWebview();
-      if (wv) wv.loadURL(bm.url);
+      safeWebviewCall(wv, w => w.loadURL(bm.url), undefined);
     });
 
     item.addEventListener('contextmenu', (e: MouseEvent) => {
@@ -172,7 +173,7 @@ export function initBookmarks(): void {
       renderBookmarksBar();
 
       const wv = getActiveWebview();
-      if (wv) updateStarButtonUI(wv.getURL());
+      if (wv) updateStarButtonUI(safeWebviewCall(wv, w => w.getURL(), ''));
 
       hideBookmarkContextMenu();
     });

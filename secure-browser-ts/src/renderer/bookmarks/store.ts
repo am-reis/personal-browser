@@ -1,5 +1,6 @@
 import { BookmarkEntry } from '../../shared/types';
 import { getActiveWebview } from '../state';
+import { safeWebviewCall } from '../webview-utils';
 
 // Helper to get Google Favicon service URL from domain
 export function getFaviconUrl(pageUrl: string): string {
@@ -30,8 +31,8 @@ export function toggleBookmark(onChanged: (url: string) => void): void {
   const wv = getActiveWebview();
   if (!wv) return;
 
-  const currentUrl = wv.getURL();
-  const currentTitle = wv.getTitle() || currentUrl;
+  const currentUrl = safeWebviewCall(wv, w => w.getURL(), '');
+  const currentTitle = safeWebviewCall(wv, w => w.getTitle(), '') || currentUrl;
 
   if (!currentUrl || currentUrl.startsWith('data:')) return;
 

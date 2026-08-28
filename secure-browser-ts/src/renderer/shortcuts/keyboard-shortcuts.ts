@@ -5,6 +5,7 @@ import { toggleDevTools } from '../webview-actions';
 import { openFindBar, closeFindBar } from '../find/find-bar';
 import { openHistoryPage } from '../history/ui';
 import { openBookmarksPage } from '../bookmarks/ui';
+import { safeWebviewCall } from '../webview-utils';
 
 export function initKeyboardShortcuts(): void {
   window.addEventListener('keydown', (e: KeyboardEvent) => {
@@ -31,7 +32,7 @@ export function initKeyboardShortcuts(): void {
     } else if ((isCmdOrCtrl && e.key.toLowerCase() === 'r') || e.key === 'F5') {
       e.preventDefault();
       const wv = getActiveWebview();
-      if (wv) wv.reload();
+      safeWebviewCall(wv, w => w.reload(), undefined);
     } else if (isCmdOrCtrl && e.key.toLowerCase() === 'l') {
       e.preventDefault();
       if (urlBar) {
@@ -41,11 +42,11 @@ export function initKeyboardShortcuts(): void {
     } else if (e.altKey && e.key === 'ArrowLeft') {
       e.preventDefault();
       const wv = getActiveWebview();
-      if (wv && wv.canGoBack()) wv.goBack();
+      safeWebviewCall(wv, w => { if (w.canGoBack()) w.goBack(); }, undefined);
     } else if (e.altKey && e.key === 'ArrowRight') {
       e.preventDefault();
       const wv = getActiveWebview();
-      if (wv && wv.canGoForward()) wv.goForward();
+      safeWebviewCall(wv, w => { if (w.canGoForward()) w.goForward(); }, undefined);
     } else if (e.key === 'Escape') {
       const findBar = getFindBar();
       if (findBar && findBar.classList.contains('show')) {

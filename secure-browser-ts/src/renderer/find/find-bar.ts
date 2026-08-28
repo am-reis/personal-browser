@@ -1,5 +1,6 @@
 import { getFindBar, getFindInput, getFindCount, getFindPrevBtn, getFindNextBtn, getFindCloseBtn } from '../dom';
 import { getActiveWebview } from '../state';
+import { safeWebviewCall } from '../webview-utils';
 
 export function openFindBar(): void {
   const findBar = getFindBar();
@@ -20,9 +21,7 @@ export function closeFindBar(): void {
   if (findBar) findBar.classList.remove('show');
 
   const webview = getActiveWebview();
-  if (webview) {
-    webview.stopFindInPage('clearSelection');
-  }
+  safeWebviewCall(webview, wv => wv.stopFindInPage('clearSelection'), undefined);
   if (findCount) findCount.textContent = '0/0';
 }
 
@@ -32,11 +31,11 @@ export function executeSearch(text: string, forward = true, findNext = false): v
 
   if (!webview || !text) {
     if (findCount) findCount.textContent = '0/0';
-    if (webview) webview.stopFindInPage('clearSelection');
+    safeWebviewCall(webview, wv => wv.stopFindInPage('clearSelection'), undefined);
     return;
   }
 
-  webview.findInPage(text, { forward, findNext });
+  safeWebviewCall(webview, wv => wv.findInPage(text, { forward, findNext }), undefined);
 }
 
 export function attachFindInPageListener(webview: Electron.WebviewTag): void {

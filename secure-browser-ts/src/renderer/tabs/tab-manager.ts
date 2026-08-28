@@ -4,6 +4,7 @@ import { attachFindInPageListener, closeFindBar } from '../find/find-bar';
 import { updateStarButtonUI } from '../bookmarks/ui';
 import { saveHistoryEntry } from '../history/store';
 import { updateZoomDisplay } from '../zoom/zoom-controls';
+import { safeWebviewCall } from '../webview-utils';
 
 export function createTab(url: string = 'https://1.1.1.1/help'): void {
   const tabId = 'tab-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4);
@@ -81,7 +82,7 @@ export function switchTab(tabId: string): void {
     if (t.id === tabId) {
       t.tabElem.classList.add('active');
       t.webview.classList.add('active');
-      const currentUrl = t.webview.getURL() || '';
+      const currentUrl = safeWebviewCall(t.webview, wv => wv.getURL(), '') || t.webview.getAttribute('src') || '';
       urlBar.value = currentUrl;
       updateZoomDisplay(t.zoomFactor);
       updateStarButtonUI(currentUrl);

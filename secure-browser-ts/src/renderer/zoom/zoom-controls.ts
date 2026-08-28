@@ -1,12 +1,13 @@
 import { zoomLevelText } from '../dom';
 import { getActiveTab } from '../state';
+import { safeWebviewCall } from '../webview-utils';
 
 export function setZoom(delta: number): void {
   const tab = getActiveTab();
   if (!tab) return;
 
   tab.zoomFactor = Math.min(Math.max(0.5, tab.zoomFactor + delta), 3.0);
-  tab.webview.setZoomFactor(tab.zoomFactor);
+  safeWebviewCall(tab.webview, wv => wv.setZoomFactor(tab.zoomFactor), undefined);
   updateZoomDisplay(tab.zoomFactor);
 }
 

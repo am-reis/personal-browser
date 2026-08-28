@@ -29,6 +29,11 @@ export function createMainWindow(): BrowserWindow {
 
   win.setContentProtection(true);
 
+  win.webContents.on('console-message', (_e, level, message, line, sourceId) => {
+    // eslint-disable-next-line no-console
+    console.log(`[renderer:${level}] ${message} (${sourceId}:${line})`);
+  });
+
   hardenSession(session.defaultSession);
 
   win.loadFile(path.join(__dirname, '..', 'index.html'));
