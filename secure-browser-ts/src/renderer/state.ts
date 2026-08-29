@@ -8,6 +8,8 @@ export interface TabData {
   tabElem: HTMLDivElement;
   webview: Electron.WebviewTag;
   zoomFactor: number;
+  pinned: boolean;
+  muted: boolean;
 }
 
 export const USER_AGENT =

@@ -20,6 +20,20 @@ export const menuHistoryBtn = document.getElementById('menu-history') as HTMLDiv
 export const menuBookmarksBtn = document.getElementById('menu-bookmarks') as HTMLDivElement | null;
 export const menuLockBtn = document.getElementById('menu-lock') as HTMLDivElement | null;
 
+// Downloads
+export const btnDownloads = document.getElementById('btn-downloads') as HTMLButtonElement | null;
+export const getDownloadsBadge = () => document.getElementById('downloads-badge') as HTMLSpanElement | null;
+export const getDownloadsPanel = () => document.getElementById('downloads-panel') as HTMLDivElement | null;
+export const getDownloadsList = () => document.getElementById('downloads-list') as HTMLDivElement | null;
+
+// Tab context menu
+export const getTabCtxMenu = () => document.getElementById('tab-context-menu') as HTMLDivElement | null;
+export const getTabCtxDuplicate = () => document.getElementById('ctx-tab-duplicate') as HTMLDivElement | null;
+export const getTabCtxPin = () => document.getElementById('ctx-tab-pin') as HTMLDivElement | null;
+export const getTabCtxMute = () => document.getElementById('ctx-tab-mute') as HTMLDivElement | null;
+export const getTabCtxCloseOthers = () => document.getElementById('ctx-tab-close-others') as HTMLDivElement | null;
+export const getTabCtxClose = () => document.getElementById('ctx-tab-close') as HTMLDivElement | null;
+
 export const zoomLevelText = document.getElementById('zoom-level') as HTMLSpanElement;
 
 // Find on Page (null-safe: the find bar can be absent from a given layout)

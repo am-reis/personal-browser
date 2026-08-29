@@ -9,3 +9,18 @@ export interface HistoryEntry {
   title: string;
   timestamp: number;
 }
+
+export interface DownloadInfo {
+  id: string;
+  filename: string;
+  url: string;
+  state: 'progressing' | 'completed' | 'cancelled' | 'interrupted';
+  receivedBytes: number;
+  totalBytes: number;
+  savePath: string;
+}
+
+export interface SessionTab {
+  url: string;
+  pinned: boolean;
+}

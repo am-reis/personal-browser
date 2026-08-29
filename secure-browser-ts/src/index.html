@@ -369,6 +369,114 @@
   .context-item.delete {
     color: #d93025;
   }
+
+  /* Downloads */
+  .badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: #1a73e8;
+    color: white;
+    font-size: 9px;
+    line-height: 14px;
+    min-width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    text-align: center;
+    padding: 0 2px;
+  }
+  #downloads-panel {
+    position: absolute;
+    top: 40px;
+    right: 40px;
+    width: 300px;
+    max-height: 360px;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    border: 1px solid #dadce0;
+    display: none;
+    flex-direction: column;
+    padding: 6px 0;
+    z-index: 9999;
+  }
+  #downloads-panel.show {
+    display: flex;
+  }
+  .downloads-header {
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #5f6368;
+  }
+  .download-item {
+    padding: 8px 16px;
+    font-size: 12px;
+  }
+  .download-item .download-name {
+    font-weight: 500;
+    color: #202124;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .download-item .download-meta {
+    color: #70757a;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  .download-item .download-progress-bar {
+    height: 3px;
+    background: #e0e2e5;
+    border-radius: 2px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+  .download-item .download-progress-fill {
+    height: 100%;
+    background: #1a73e8;
+  }
+  .download-item .download-actions {
+    margin-top: 4px;
+    display: flex;
+    gap: 10px;
+  }
+  .download-item .download-actions span {
+    font-size: 11px;
+    color: #1a73e8;
+    cursor: pointer;
+  }
+  .downloads-empty {
+    padding: 16px;
+    font-size: 12px;
+    color: #9aa0a6;
+    text-align: center;
+  }
+
+  /* Tab drag-reorder + pin/mute state */
+  .tab.dragging {
+    opacity: 0.4;
+  }
+  .tab.drag-over-before {
+    box-shadow: inset 3px 0 0 #1a73e8;
+  }
+  .tab.drag-over-after {
+    box-shadow: inset -3px 0 0 #1a73e8;
+  }
+  .tab.pinned {
+    min-width: 40px;
+    max-width: 40px;
+    justify-content: center;
+    padding: 0;
+  }
+  .tab.pinned .tab-title,
+  .tab.pinned .tab-close {
+    display: none;
+  }
+  .tab .tab-mute-icon {
+    font-size: 11px;
+  }
   /* <————Favourits——*/
   </style>
 </head>
@@ -389,7 +497,13 @@
       <input type="text" id="url-bar" placeholder="Search or enter web address" />
       <button id="btn-star" title="Bookmark this tab">☆</button>
     </div>
+    <button id="btn-downloads" title="Downloads" style="position:relative;">⬇<span id="downloads-badge" class="badge" style="display:none;">0</span></button>
     <button id="btn-menu" title="Customize and control browser">⋮</button>
+
+    <div id="downloads-panel">
+      <div class="downloads-header">Downloads</div>
+      <div id="downloads-list"></div>
+    </div>
 
     <!-- Chrome Dropdown Menu -->
     <div id="chrome-menu">
@@ -453,6 +567,14 @@
   <div id="bookmark-context-menu">
     <div class="context-item" id="ctx-edit-bookmark">Edit Title</div>
     <div class="context-item delete" id="ctx-delete-bookmark">Delete</div>
+  </div>
+
+  <div id="tab-context-menu">
+    <div class="context-item" id="ctx-tab-duplicate">Duplicate Tab</div>
+    <div class="context-item" id="ctx-tab-pin">Pin Tab</div>
+    <div class="context-item" id="ctx-tab-mute">Mute Tab</div>
+    <div class="context-item" id="ctx-tab-close-others">Close Other Tabs</div>
+    <div class="context-item delete" id="ctx-tab-close">Close Tab</div>
   </div>
 
   <script src="renderer/index.js"></script>

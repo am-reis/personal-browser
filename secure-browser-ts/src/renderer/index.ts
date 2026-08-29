@@ -3,16 +3,27 @@ import { initFindBar } from './find/find-bar';
 import { initNavigation } from './navigation/nav-controls';
 import { initBookmarks, renderBookmarksBar } from './bookmarks/ui';
 import { initKeyboardShortcuts } from './shortcuts/keyboard-shortcuts';
-import { createTab } from './tabs/tab-manager';
+import { initDownloads } from './downloads/downloads-ui';
+import { createTab, initTabManager } from './tabs/tab-manager';
+import { getSessionTabs } from './session/session-store';
 
-initChromeMenu();
-initFindBar();
-initNavigation();
-initBookmarks();
-initKeyboardShortcuts();
+async function bootstrap(): Promise<void> {
+  initChromeMenu();
+  initFindBar();
+  initNavigation();
+  initBookmarks();
+  initKeyboardShortcuts();
+  initDownloads();
+  initTabManager();
 
-// Initialize first tab
-createTab();
+  const savedSession = await getSessionTabs();
+  if (savedSession.length > 0) {
+    savedSession.forEach(tab => createTab(tab.url, tab.pinned));
+  } else {
+    createTab();
+  }
 
-// Initial render on browser launch
-renderBookmarksBar();
+  renderBookmarksBar();
+}
+
+bootstrap();

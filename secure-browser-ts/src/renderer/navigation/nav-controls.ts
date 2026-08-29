@@ -3,16 +3,29 @@ import { getActiveWebview } from '../state';
 import { createTab } from '../tabs/tab-manager';
 import { safeWebviewCall } from '../webview-utils';
 
+// Decides whether typed input looks like a navigable address (has a dot with
+// no spaces, or is a bare hostname like "localhost") vs. a search query.
+function resolveOmniboxInput(raw: string): string {
+  const input = raw.trim();
+  if (!input) return input;
+
+  const looksLikeUrl = /^https?:\/\//i.test(input) || (!/\s/.test(input) && /\.[a-z]{2,}$/i.test(input));
+
+  if (looksLikeUrl) {
+    return /^https?:\/\//i.test(input) ? input : 'https://' + input;
+  }
+
+  return 'https://duckduckgo.com/?q=' + encodeURIComponent(input);
+}
+
 export function initNavigation(): void {
   if (urlBar) {
     urlBar.addEventListener('keydown', (e: KeyboardEvent) => {
       if (e.key === 'Enter') {
-        let inputUrl = urlBar.value.trim();
-        if (!/^https?:\/\//i.test(inputUrl)) {
-          inputUrl = 'https://' + inputUrl;
-        }
+        const targetUrl = resolveOmniboxInput(urlBar.value);
+        if (!targetUrl) return;
         const wv = getActiveWebview();
-        safeWebviewCall(wv, w => w.loadURL(inputUrl), undefined);
+        safeWebviewCall(wv, w => w.loadURL(targetUrl), undefined);
       }
     });
   }

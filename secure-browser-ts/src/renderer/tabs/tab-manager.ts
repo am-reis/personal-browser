@@ -1,4 +1,4 @@
-import { tabsList, viewsContainer, urlBar } from '../dom';
+import { tabsList, viewsContainer, urlBar, getTabCtxMenu, getTabCtxDuplicate, getTabCtxPin, getTabCtxMute, getTabCtxCloseOthers, getTabCtxClose } from '../dom';
 import { tabs, TabData, activeTabId, setActiveTabId, USER_AGENT } from '../state';
 import { attachFindInPageListener, closeFindBar } from '../find/find-bar';
 import { updateStarButtonUI } from '../bookmarks/ui';
@@ -6,8 +6,26 @@ import { saveHistoryEntry, clearHistory } from '../history/store';
 import { generateHistoryPageHtml, CLEAR_HISTORY_FRAGMENT } from '../history/page-template';
 import { updateZoomDisplay } from '../zoom/zoom-controls';
 import { safeWebviewCall } from '../webview-utils';
+import { generateErrorPageHtml } from '../errors/error-page-template';
+import { scheduleSessionSave } from '../session/session-store';
+import { SessionTab } from '../../shared/types';
 
-export function createTab(url: string = 'https://1.1.1.1/help'): void {
+let selectedTabId: string | null = null;
+let draggedTabId: string | null = null;
+
+function currentUrlOf(t: TabData): string {
+  return safeWebviewCall(t.webview, wv => wv.getURL(), '') || t.webview.getAttribute('src') || '';
+}
+
+function saveSession(): void {
+  scheduleSessionSave((): SessionTab[] =>
+    tabs
+      .map(t => ({ url: currentUrlOf(t), pinned: t.pinned }))
+      .filter(t => t.url && !t.url.startsWith('data:'))
+  );
+}
+
+export function createTab(url: string = 'https://1.1.1.1/help', pinned = false): void {
   const tabId = 'tab-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4);
 
   // 1. Webview tag
@@ -22,15 +40,18 @@ export function createTab(url: string = 'https://1.1.1.1/help'): void {
   const tabElem = document.createElement('div');
   tabElem.className = 'tab';
   tabElem.id = tabId;
+  tabElem.draggable = true;
   tabElem.innerHTML = `
     <span class="tab-title">New Tab</span>
+    <span class="tab-mute-icon"></span>
     <span class="tab-close">✕</span>
   `;
 
   tabsList.appendChild(tabElem);
 
-  const tabData: TabData = { id: tabId, tabElem, webview, zoomFactor: 1.0 };
+  const tabData: TabData = { id: tabId, tabElem, webview, zoomFactor: 1.0, pinned, muted: false };
   tabs.push(tabData);
+  if (pinned) tabElem.classList.add('pinned');
 
   // Handlers
   tabElem.addEventListener('click', (e: MouseEvent) => {
@@ -38,11 +59,19 @@ export function createTab(url: string = 'https://1.1.1.1/help'): void {
     if (!target.classList.contains('tab-close')) switchTab(tabId);
   });
 
+  tabElem.addEventListener('contextmenu', (e: MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    showTabContextMenu(e.clientX, e.clientY, tabId);
+  });
+
   const closeBtn = tabElem.querySelector('.tab-close') as HTMLSpanElement;
   closeBtn.addEventListener('click', (e: MouseEvent) => {
     e.stopPropagation();
     closeTab(tabId);
   });
+
+  attachDragHandlers(tabElem, tabId);
 
   webview.addEventListener('page-title-updated', (e: any) => {
     const titleSpan = tabElem.querySelector('.tab-title') as HTMLSpanElement;
@@ -60,6 +89,7 @@ export function createTab(url: string = 'https://1.1.1.1/help'): void {
       void updateStarButtonUI(e.url);
     }
     void saveHistoryEntry(e.url, safeWebviewCall(webview, w => w.getTitle(), ''));
+    saveSession();
   });
 
   webview.addEventListener('did-navigate-in-page', (e: any) => {
@@ -76,6 +106,15 @@ export function createTab(url: string = 'https://1.1.1.1/help'): void {
     void saveHistoryEntry(e.url, safeWebviewCall(webview, w => w.getTitle(), ''));
   });
 
+  webview.addEventListener('did-fail-load', (e: any) => {
+    if (!e.isMainFrame) return;
+    if (e.errorCode === -3) return; // ERR_ABORTED - usually just a fast redirect/navigation-away
+
+    const failedUrl = e.validatedURL || url;
+    const errorHtml = generateErrorPageHtml(failedUrl, e.errorDescription || 'Failed to load', e.errorCode);
+    webview.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(errorHtml));
+  });
+
   webview.addEventListener('new-window', (e: any) => {
     e.preventDefault();
     createTab(e.url);
@@ -83,6 +122,7 @@ export function createTab(url: string = 'https://1.1.1.1/help'): void {
 
   attachFindInPageListener(webview);
   switchTab(tabId);
+  saveSession();
 }
 
 export function switchTab(tabId: string): void {
@@ -92,7 +132,7 @@ export function switchTab(tabId: string): void {
     if (t.id === tabId) {
       t.tabElem.classList.add('active');
       t.webview.classList.add('active');
-      const currentUrl = safeWebviewCall(t.webview, wv => wv.getURL(), '') || t.webview.getAttribute('src') || '';
+      const currentUrl = currentUrlOf(t);
       urlBar.value = currentUrl;
       updateZoomDisplay(t.zoomFactor);
       void updateStarButtonUI(currentUrl);
@@ -123,4 +163,154 @@ export function closeTab(tabId: string | null): void {
       createTab();
     }
   }
+
+  saveSession();
+}
+
+/* Drag-to-reorder */
+
+function attachDragHandlers(tabElem: HTMLDivElement, tabId: string): void {
+  tabElem.addEventListener('dragstart', () => {
+    draggedTabId = tabId;
+    tabElem.classList.add('dragging');
+  });
+
+  tabElem.addEventListener('dragend', () => {
+    draggedTabId = null;
+    tabElem.classList.remove('dragging');
+    tabsList.querySelectorAll('.tab').forEach(el => {
+      el.classList.remove('drag-over-before', 'drag-over-after');
+    });
+  });
+
+  tabElem.addEventListener('dragover', (e: DragEvent) => {
+    e.preventDefault();
+    if (!draggedTabId || draggedTabId === tabId) return;
+
+    const rect = tabElem.getBoundingClientRect();
+    const before = (e.clientX - rect.left) < rect.width / 2;
+    tabElem.classList.toggle('drag-over-before', before);
+    tabElem.classList.toggle('drag-over-after', !before);
+  });
+
+  tabElem.addEventListener('dragleave', () => {
+    tabElem.classList.remove('drag-over-before', 'drag-over-after');
+  });
+
+  tabElem.addEventListener('drop', (e: DragEvent) => {
+    e.preventDefault();
+    tabElem.classList.remove('drag-over-before', 'drag-over-after');
+    if (!draggedTabId || draggedTabId === tabId) return;
+
+    const draggedElem = document.getElementById(draggedTabId) as HTMLDivElement | null;
+    if (!draggedElem) return;
+
+    const rect = tabElem.getBoundingClientRect();
+    const before = (e.clientX - rect.left) < rect.width / 2;
+    tabsList.insertBefore(draggedElem, before ? tabElem : tabElem.nextSibling);
+
+    syncTabOrderToDom();
+    saveSession();
+  });
+}
+
+function syncTabOrderToDom(): void {
+  const domOrder = Array.from(tabsList.children) as HTMLDivElement[];
+  tabs.sort((a, b) => domOrder.indexOf(a.tabElem) - domOrder.indexOf(b.tabElem));
+}
+
+/* Tab context menu */
+
+function hideTabContextMenu(): void {
+  const menu = getTabCtxMenu();
+  if (menu) menu.classList.remove('show');
+  selectedTabId = null;
+}
+
+function showTabContextMenu(x: number, y: number, tabId: string): void {
+  const menu = getTabCtxMenu();
+  if (!menu) return;
+
+  selectedTabId = tabId;
+
+  const tab = tabs.find(t => t.id === tabId);
+  const pinItem = getTabCtxPin();
+  const muteItem = getTabCtxMute();
+  if (pinItem) pinItem.textContent = tab?.pinned ? 'Unpin Tab' : 'Pin Tab';
+  if (muteItem) muteItem.textContent = tab?.muted ? 'Unmute Tab' : 'Mute Tab';
+
+  menu.style.left = `${x}px`;
+  menu.style.top = `${y}px`;
+  menu.classList.add('show');
+}
+
+export function initTabContextMenu(): void {
+  document.addEventListener('click', hideTabContextMenu);
+
+  const duplicateItem = getTabCtxDuplicate();
+  if (duplicateItem) {
+    duplicateItem.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const tab = tabs.find(t => t.id === selectedTabId);
+      if (tab) createTab(currentUrlOf(tab));
+      hideTabContextMenu();
+    });
+  }
+
+  const pinItem = getTabCtxPin();
+  if (pinItem) {
+    pinItem.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const tab = tabs.find(t => t.id === selectedTabId);
+      if (tab) {
+        tab.pinned = !tab.pinned;
+        tab.tabElem.classList.toggle('pinned', tab.pinned);
+        saveSession();
+      }
+      hideTabContextMenu();
+    });
+  }
+
+  const muteItem = getTabCtxMute();
+  if (muteItem) {
+    muteItem.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const tab = tabs.find(t => t.id === selectedTabId);
+      if (tab) {
+        tab.muted = !tab.muted;
+        safeWebviewCall(tab.webview, wv => wv.setAudioMuted(tab.muted), undefined);
+        const muteIcon = tab.tabElem.querySelector('.tab-mute-icon') as HTMLSpanElement | null;
+        if (muteIcon) muteIcon.textContent = tab.muted ? '🔇' : '';
+      }
+      hideTabContextMenu();
+    });
+  }
+
+  const closeOthersItem = getTabCtxCloseOthers();
+  if (closeOthersItem) {
+    closeOthersItem.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const keepId = selectedTabId;
+      hideTabContextMenu();
+      if (!keepId) return;
+      [...tabs].forEach(t => {
+        if (t.id !== keepId) closeTab(t.id);
+      });
+    });
+  }
+
+  const closeItem = getTabCtxClose();
+  if (closeItem) {
+    closeItem.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = selectedTabId;
+      hideTabContextMenu();
+      closeTab(id);
+    });
+  }
+}
+
+export function initTabManager(): void {
+  initTabContextMenu();
+  window.dataAPI.onOpenLinkInNewTab((url: string) => createTab(url));
 }

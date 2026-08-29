@@ -4,17 +4,23 @@ import { applyPrivacySwitches } from './privacy-switches';
 import { registerWebviewPreload, createLockWindow, createMainWindow } from './window-manager';
 import { registerIpcHandlers } from './ipc/data-handlers';
 import { isUnlocked, lockVault } from './vault/vault-manager';
+import { registerWebviewContextMenu } from './webview-context-menu';
+import { registerPermissionHandler } from './permissions';
+import { registerDownloadHandler } from './downloads';
 
 log.info('Application starting...');
 
 applyPrivacySwitches();
 registerWebviewPreload();
+registerWebviewContextMenu();
 registerIpcHandlers();
 
 let lockWindow: BrowserWindow | null = null;
 let mainWindow: BrowserWindow | null = null;
 
 app.whenReady().then(() => {
+  registerPermissionHandler();
+  registerDownloadHandler(() => mainWindow);
   lockWindow = createLockWindow();
 });
 

@@ -2,7 +2,9 @@ import { ipcMain } from 'electron';
 import { isVaultInitialized, createVault, unlockVault, lockVault } from '../vault/vault-manager';
 import { getBookmarks, setBookmarks } from '../data/bookmarks-repo';
 import { getHistory, saveHistoryEntry, clearHistory } from '../data/history-repo';
-import { BookmarkEntry } from '../../shared/types';
+import { getSession, setSession } from '../data/session-repo';
+import { showDownloadInFolder, openDownload, cancelDownload } from '../downloads';
+import { BookmarkEntry, SessionTab } from '../../shared/types';
 
 export function registerIpcHandlers(): void {
   ipcMain.handle('vault:isInitialized', () => isVaultInitialized());
@@ -43,6 +45,25 @@ export function registerIpcHandlers(): void {
   });
   ipcMain.handle('data:clearHistory', () => {
     clearHistory();
+    return { success: true };
+  });
+
+  ipcMain.handle('data:getSession', () => getSession());
+  ipcMain.handle('data:setSession', (_e, tabs: SessionTab[]) => {
+    setSession(tabs);
+    return { success: true };
+  });
+
+  ipcMain.handle('downloads:showInFolder', (_e, savePath: string) => {
+    showDownloadInFolder(savePath);
+    return { success: true };
+  });
+  ipcMain.handle('downloads:open', (_e, savePath: string) => {
+    openDownload(savePath);
+    return { success: true };
+  });
+  ipcMain.handle('downloads:cancel', (_e, id: string) => {
+    cancelDownload(id);
     return { success: true };
   });
 }
