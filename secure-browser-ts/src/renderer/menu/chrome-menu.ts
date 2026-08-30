@@ -1,5 +1,5 @@
-import { btnMenu, chromeMenu, menuNewTab, menuPrint, menuFind, menuDevtools, menuCloseTab, menuZoomIn, menuZoomOut, menuHistoryBtn, menuLockBtn, menuIncognitoBtn } from '../dom';
-import { activeTabId, getActiveWebview } from '../state';
+import { btnMenu, chromeMenu, menuNewTab, menuPrint, menuFind, menuDevtools, menuCloseTab, menuZoomIn, menuZoomOut, menuHistoryBtn, menuLockBtn, menuIncognitoBtn, menuIncognitoLabel } from '../dom';
+import { activeTabId, getActiveWebview, IS_INCOGNITO } from '../state';
 import { createTab, closeTab } from '../tabs/tab-manager';
 import { toggleDevTools } from '../webview-actions';
 import { openFindBar } from '../find/find-bar';
@@ -68,9 +68,12 @@ export function initChromeMenu(): void {
   }
 
   if (menuIncognitoBtn) {
+    if (menuIncognitoLabel) {
+      menuIncognitoLabel.textContent = IS_INCOGNITO ? 'New Normal Window' : 'New Incognito Window';
+    }
     menuIncognitoBtn.addEventListener('click', () => {
       if (chromeMenu) chromeMenu.classList.remove('show');
-      window.dataAPI.openIncognitoWindow();
+      window.dataAPI.openWindow(!IS_INCOGNITO);
     });
   }
 }

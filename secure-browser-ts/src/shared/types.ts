@@ -30,3 +30,27 @@ export interface PermissionDecision {
   permission: string;
   allowed: boolean;
 }
+
+export interface BrowserSettings {
+  homepageUrl: string;
+  newTabBehavior: 'favorites' | 'homepage';
+}
+
+export interface ShieldSettings {
+  enabled: boolean;
+  disabledDefaults: string[]; // default-list hostnames the user re-enabled traffic for
+  customBlocked: string[]; // user-added hostnames/keywords
+}
+
+export interface BlockedLogEntry {
+  url: string;
+  hostname: string;
+  timestamp: number;
+}
+
+export interface ImageMetadata {
+  extension: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+}

@@ -1,5 +1,13 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { BookmarkEntry, HistoryEntry, SessionTab, DownloadInfo } from '../shared/types';
+import {
+  BookmarkEntry,
+  HistoryEntry,
+  SessionTab,
+  DownloadInfo,
+  BrowserSettings,
+  ShieldSettings,
+  BlockedLogEntry
+} from '../shared/types';
 
 contextBridge.exposeInMainWorld('dataAPI', {
   getBookmarks: (): Promise<BookmarkEntry[]> => ipcRenderer.invoke('data:getBookmarks'),
@@ -15,6 +23,17 @@ contextBridge.exposeInMainWorld('dataAPI', {
   setSession: (tabs: SessionTab[]): Promise<{ success: boolean }> =>
     ipcRenderer.invoke('data:setSession', tabs),
 
+  getSettings: (): Promise<BrowserSettings> => ipcRenderer.invoke('settings:get'),
+  setSettings: (settings: BrowserSettings): Promise<{ success: boolean }> =>
+    ipcRenderer.invoke('settings:set', settings),
+
+  getShieldSettings: (): Promise<ShieldSettings> => ipcRenderer.invoke('shield:getSettings'),
+  setShieldSettings: (settings: ShieldSettings): Promise<{ success: boolean }> =>
+    ipcRenderer.invoke('shield:setSettings', settings),
+  getShieldDefaultList: (): Promise<string[]> => ipcRenderer.invoke('shield:getDefaultList'),
+  getBlockedLog: (): Promise<BlockedLogEntry[]> => ipcRenderer.invoke('shield:getBlockedLog'),
+  clearBlockedLog: (): Promise<{ success: boolean }> => ipcRenderer.invoke('shield:clearBlockedLog'),
+
   showDownloadInFolder: (savePath: string): Promise<{ success: boolean }> =>
     ipcRenderer.invoke('downloads:showInFolder', savePath),
   openDownload: (savePath: string): Promise<{ success: boolean }> =>
@@ -29,10 +48,19 @@ contextBridge.exposeInMainWorld('dataAPI', {
     ipcRenderer.on('webview:open-link-in-new-tab', (_e, url: string) => callback(url));
   },
 
-  openIncognitoWindow: (): void => ipcRenderer.send('app:open-incognito-window'),
   onTrackerBlocked: (callback: (url: string) => void): void => {
     ipcRenderer.on('blocking:update', (_e, url: string) => callback(url));
   },
+
+  onShortcutInput: (callback: (input: { key: string; control: boolean; meta: boolean; shift: boolean; alt: boolean }) => void): void => {
+    ipcRenderer.on('shortcut:input', (_e, input) => callback(input));
+  },
+
+  openWindow: (incognito: boolean): void => ipcRenderer.send('app:open-window', { incognito }),
+  switchMode: (toIncognito: boolean, tabs: SessionTab[]): Promise<{ success: boolean }> =>
+    ipcRenderer.invoke('app:switch-mode', { toIncognito, tabs }),
+  consumeHandoffTabs: (token: string): Promise<SessionTab[]> =>
+    ipcRenderer.invoke('app:consumeHandoffTabs', token),
 
   lockVault: (): Promise<{ success: boolean }> => ipcRenderer.invoke('vault:lock'),
   requestLock: (): void => ipcRenderer.send('app:lock-requested')

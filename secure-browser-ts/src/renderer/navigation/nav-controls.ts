@@ -1,7 +1,8 @@
-import { urlBar, btnBack, btnForward, btnReload, btnNewTab } from '../dom';
+import { urlBar, btnBack, btnForward, btnReload, btnNewTab, btnHome } from '../dom';
 import { getActiveWebview } from '../state';
 import { createTab } from '../tabs/tab-manager';
 import { safeWebviewCall } from '../webview-utils';
+import { showSuggestions, hideSuggestions, initSuggestions } from './suggestions';
 
 // Decides whether typed input looks like a navigable address (has a dot with
 // no spaces, or is a bare hostname like "localhost") vs. a search query.
@@ -19,13 +20,32 @@ function resolveOmniboxInput(raw: string): string {
 }
 
 export function initNavigation(): void {
+  initSuggestions();
+
   if (urlBar) {
+    urlBar.addEventListener('focus', () => {
+      urlBar.select();
+      void showSuggestions(urlBar.value);
+    });
+
+    urlBar.addEventListener('input', () => {
+      void showSuggestions(urlBar.value);
+    });
+
+    urlBar.addEventListener('blur', () => {
+      // Delay so a mousedown on a suggestion registers before we hide it.
+      setTimeout(hideSuggestions, 150);
+    });
+
     urlBar.addEventListener('keydown', (e: KeyboardEvent) => {
       if (e.key === 'Enter') {
+        hideSuggestions();
         const targetUrl = resolveOmniboxInput(urlBar.value);
         if (!targetUrl) return;
         const wv = getActiveWebview();
         safeWebviewCall(wv, w => w.loadURL(targetUrl), undefined);
+      } else if (e.key === 'Escape') {
+        hideSuggestions();
       }
     });
   }
@@ -48,6 +68,14 @@ export function initNavigation(): void {
     btnReload.addEventListener('click', () => {
       const wv = getActiveWebview();
       safeWebviewCall(wv, w => w.reload(), undefined);
+    });
+  }
+
+  if (btnHome) {
+    btnHome.addEventListener('click', async () => {
+      const settings = await window.dataAPI.getSettings();
+      const wv = getActiveWebview();
+      safeWebviewCall(wv, w => w.loadURL(settings.homepageUrl), undefined);
     });
   }
 

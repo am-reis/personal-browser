@@ -1,0 +1,93 @@
+import { escapeHtml } from '../dom';
+import { getStoredBookmarks, getFaviconUrl } from './store';
+
+export async function generateFavoritesGridHtml(): Promise<string> {
+  const bookmarks = await getStoredBookmarks();
+
+  const tiles = bookmarks.map(bm => {
+    const iconUrl = bm.faviconUrl || getFaviconUrl(bm.url);
+    const initial = (bm.title || bm.url).trim().charAt(0).toUpperCase() || '?';
+    return `
+      <a class="tile" href="${escapeHtml(bm.url)}">
+        <div class="tile-icon">
+          ${iconUrl
+            ? `<img src="${escapeHtml(iconUrl)}" width="32" height="32" alt="" onerror="this.parentElement.innerHTML='${escapeHtml(initial)}'"/>`
+            : escapeHtml(initial)}
+        </div>
+        <div class="tile-title">${escapeHtml(bm.title || bm.url)}</div>
+      </a>
+    `;
+  }).join('');
+
+  return `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <title>New Tab</title>
+      <style>
+        * { box-sizing: border-box; }
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          margin: 0;
+          min-height: 100vh;
+          background: #f8f9fa;
+          color: #202124;
+          display: flex;
+          justify-content: center;
+          padding: 60px 24px;
+        }
+        .container { max-width: 720px; width: 100%; }
+        h1 { font-weight: 400; font-size: 22px; text-align: center; margin: 0 0 32px; color: #5f6368; }
+        .grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+          gap: 20px;
+        }
+        .tile {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-decoration: none;
+          color: inherit;
+          padding: 14px 8px;
+          border-radius: 12px;
+          transition: background 0.15s;
+        }
+        .tile:hover { background: #eef1f4; }
+        .tile-icon {
+          width: 64px;
+          height: 64px;
+          border-radius: 16px;
+          background: #ffffff;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 26px;
+          font-weight: 600;
+          color: #5f6368;
+          margin-bottom: 8px;
+        }
+        .tile-title {
+          font-size: 12px;
+          text-align: center;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          max-width: 100px;
+        }
+        .empty { text-align: center; color: #9aa0a6; margin-top: 40px; font-size: 14px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <h1>Favorites</h1>
+        ${bookmarks.length > 0
+          ? `<div class="grid">${tiles}</div>`
+          : `<div class="empty">No favorites yet - star a page to see it here.</div>`}
+      </div>
+    </body>
+    </html>
+  `;
+}

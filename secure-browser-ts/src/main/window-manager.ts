@@ -1,10 +1,11 @@
 import { app, BrowserWindow, session } from 'electron';
 import * as path from 'path';
 import { applySessionProtections } from './session-protections';
+import { registerDownloadHandler } from './downloads';
+import { SessionTab } from '../shared/types';
 
-// Attach the privacy-defense preload to every <webview> tag created in any window.
-// NOTE: contextIsolation is kept true here (the original code disabled it for
-// webviews, which defeated the isolation set on the host window).
+const ICON_PATH = path.join(app.getAppPath(), 'build', 'icon.png');
+
 export function registerWebviewPreload(): void {
   app.on('web-contents-created', (_event, contents) => {
     contents.on('will-attach-webview', (_wawevent, webPreferences, _params) => {
@@ -21,6 +22,7 @@ export function createLockWindow(): BrowserWindow {
     resizable: false,
     autoHideMenuBar: true,
     title: 'Secure Browser',
+    icon: ICON_PATH,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -40,43 +42,42 @@ function attachBrowserWindowDefaults(win: BrowserWindow): void {
   });
 }
 
-export function createMainWindow(): BrowserWindow {
-  const win = new BrowserWindow({
-    width: 1280,
-    height: 800,
-    title: 'Secure Browser',
-    autoHideMenuBar: true,
-    webPreferences: {
-      nodeIntegration: false,
-      contextIsolation: true,
-      webviewTag: true,
-      preload: path.join(__dirname, '..', 'preload', 'app-bridge.js')
-    }
-  });
+// One-shot hand-off for tabs carried over when a window switches mode
+// (see app:switch-mode) - a token is embedded in the new window's URL, the
+// renderer redeems it once via IPC, and the entry is deleted immediately.
+const handoffTabs = new Map<string, SessionTab[]>();
+let handoffCounter = 0;
 
-  attachBrowserWindowDefaults(win);
-  applySessionProtections(session.defaultSession, url => win.webContents.send('blocking:update', url));
-
-  win.loadFile(path.join(__dirname, '..', 'index.html'));
-
-  return win;
+export function storeHandoffTabs(tabs: SessionTab[]): string {
+  const token = `handoff-${Date.now()}-${handoffCounter++}`;
+  handoffTabs.set(token, tabs);
+  return token;
 }
 
-let incognitoCounter = 0;
+export function consumeHandoffTabs(token: string): SessionTab[] {
+  const tabs = handoffTabs.get(token) || [];
+  handoffTabs.delete(token);
+  return tabs;
+}
 
-// Each incognito window gets its own fully isolated, in-memory (non-`persist:`)
-// partition - closer to a fresh private-browsing profile than to Chrome's
-// "shared incognito session across windows" model, and simpler to reason
-// about for a personal browser.
-export function createIncognitoWindow(): BrowserWindow {
-  const partitionName = `incognito-${Date.now()}-${incognitoCounter++}`;
-  const incognitoSession = session.fromPartition(partitionName);
+export interface CreateWindowOptions {
+  incognito: boolean;
+  handoffToken?: string;
+}
+
+let partitionCounter = 0;
+
+export function createBrowserWindow(opts: CreateWindowOptions): BrowserWindow {
+  const isIncognito = opts.incognito;
+  const partitionName = isIncognito ? `incognito-${Date.now()}-${partitionCounter++}` : '';
+  const sess = isIncognito ? session.fromPartition(partitionName) : session.defaultSession;
 
   const win = new BrowserWindow({
     width: 1280,
     height: 800,
-    title: 'Secure Browser (Incognito)',
+    title: isIncognito ? 'Secure Browser (Incognito)' : 'Secure Browser',
     autoHideMenuBar: true,
+    icon: ICON_PATH,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -86,11 +87,15 @@ export function createIncognitoWindow(): BrowserWindow {
   });
 
   attachBrowserWindowDefaults(win);
-  applySessionProtections(incognitoSession, url => win.webContents.send('blocking:update', url));
+  applySessionProtections(sess, url => win.webContents.send('blocking:update', url));
+  registerDownloadHandler(() => win, sess);
 
-  win.loadFile(path.join(__dirname, '..', 'index.html'), {
-    search: `incognito=1&partition=${encodeURIComponent(partitionName)}`
-  });
+  const query = new URLSearchParams();
+  query.set('incognito', isIncognito ? '1' : '0');
+  if (isIncognito) query.set('partition', partitionName);
+  if (opts.handoffToken) query.set('handoff', opts.handoffToken);
+
+  win.loadFile(path.join(__dirname, '..', 'index.html'), { search: query.toString() });
 
   return win;
 }

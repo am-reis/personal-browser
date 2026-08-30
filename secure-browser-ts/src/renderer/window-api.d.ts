@@ -1,4 +1,12 @@
-import { BookmarkEntry, HistoryEntry, SessionTab, DownloadInfo } from '../shared/types';
+import {
+  BookmarkEntry,
+  HistoryEntry,
+  SessionTab,
+  DownloadInfo,
+  BrowserSettings,
+  ShieldSettings,
+  BlockedLogEntry
+} from '../shared/types';
 
 declare global {
   interface Window {
@@ -13,15 +21,27 @@ declare global {
       getSession(): Promise<SessionTab[]>;
       setSession(tabs: SessionTab[]): Promise<{ success: boolean }>;
 
+      getSettings(): Promise<BrowserSettings>;
+      setSettings(settings: BrowserSettings): Promise<{ success: boolean }>;
+
+      getShieldSettings(): Promise<ShieldSettings>;
+      setShieldSettings(settings: ShieldSettings): Promise<{ success: boolean }>;
+      getShieldDefaultList(): Promise<string[]>;
+      getBlockedLog(): Promise<BlockedLogEntry[]>;
+      clearBlockedLog(): Promise<{ success: boolean }>;
+
       showDownloadInFolder(savePath: string): Promise<{ success: boolean }>;
       openDownload(savePath: string): Promise<{ success: boolean }>;
       cancelDownload(id: string): Promise<{ success: boolean }>;
       onDownloadUpdate(callback: (info: DownloadInfo) => void): void;
 
       onOpenLinkInNewTab(callback: (url: string) => void): void;
-
-      openIncognitoWindow(): void;
       onTrackerBlocked(callback: (url: string) => void): void;
+      onShortcutInput(callback: (input: { key: string; control: boolean; meta: boolean; shift: boolean; alt: boolean }) => void): void;
+
+      openWindow(incognito: boolean): void;
+      switchMode(toIncognito: boolean, tabs: SessionTab[]): Promise<{ success: boolean }>;
+      consumeHandoffTabs(token: string): Promise<SessionTab[]>;
 
       lockVault(): Promise<{ success: boolean }>;
       requestLock(): void;

@@ -502,16 +502,246 @@
     background: #3c3c42;
     color: #e8e8ea;
   }
-  body.incognito::before {
-    content: "Incognito";
-    position: fixed;
-    top: 6px;
-    right: 12px;
-    font-size: 11px;
-    color: #9a9ea6;
-    z-index: 10001;
-    pointer-events: none;
+  /* Incognito indicator */
+  body.incognito #toolbar {
+    background: #2b2b30;
+    border-bottom: 1px solid #444;
   }
+  body.incognito #url-bar {
+    background: #3c3c42;
+    color: #e8e8ea;
+  }
+
+  /* Mode indicator: loud when tracked (normal mode), near-invisible when incognito */
+  #mode-indicator {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    white-space: nowrap;
+  }
+  #mode-indicator.tracked {
+    background: #fce8e6;
+    color: #c5221f;
+    box-shadow: 0 0 0 1px #f6b8b3;
+    animation: mode-indicator-pulse 2s ease-in-out infinite;
+  }
+  #mode-indicator.tracked:hover {
+    background: #fbd4d1;
+  }
+  @keyframes mode-indicator-pulse {
+    0%, 100% { box-shadow: 0 0 0 1px #f6b8b3; }
+    50% { box-shadow: 0 0 0 4px #f6b8b3; }
+  }
+  #mode-indicator.private {
+    background: transparent;
+    color: #6b6f78;
+    opacity: 0.45;
+    font-weight: 400;
+  }
+  #mode-indicator.private:hover {
+    opacity: 0.9;
+    background: #f1f3f4;
+  }
+  body.incognito #mode-indicator.private {
+    color: #9a9ea6;
+  }
+  body.incognito #mode-indicator.private:hover {
+    background: #3c3c42;
+  }
+
+  /* Home / Settings buttons reuse the existing toolbar button look */
+
+  /* Shield panel */
+  #shield-panel {
+    position: absolute;
+    top: 40px;
+    right: 40px;
+    width: 340px;
+    max-height: 440px;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    border: 1px solid #dadce0;
+    display: none;
+    flex-direction: column;
+    padding: 10px 0;
+    z-index: 9999;
+    font-size: 12px;
+  }
+  #shield-panel.show { display: flex; }
+  .shield-section { padding: 8px 16px; }
+  .shield-section-title {
+    font-weight: 600;
+    color: #5f6368;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 6px;
+  }
+  .shield-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .shield-list-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0;
+    color: #202124;
+  }
+  .shield-list-item input[type="checkbox"] { cursor: pointer; }
+  .shield-add-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .shield-add-row input {
+    flex: 1;
+    padding: 5px 8px;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .shield-add-row button {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 4px;
+    background: #1a73e8;
+    color: white;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .shield-custom-item, .shield-log-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    color: #202124;
+  }
+  .shield-log-item .shield-log-url {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 220px;
+    color: #5f6368;
+  }
+  .shield-remove-btn, .shield-clear-link {
+    color: #d93025;
+    cursor: pointer;
+    font-size: 11px;
+    background: none;
+    border: none;
+  }
+  .shield-empty { color: #9aa0a6; padding: 4px 0; }
+  .toggle-switch {
+    position: relative;
+    width: 34px;
+    height: 18px;
+    display: inline-block;
+  }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #dadce0;
+    border-radius: 18px;
+    transition: 0.15s;
+  }
+  .toggle-slider::before {
+    content: "";
+    position: absolute;
+    height: 14px;
+    width: 14px;
+    left: 2px;
+    bottom: 2px;
+    background-color: white;
+    border-radius: 50%;
+    transition: 0.15s;
+  }
+  .toggle-switch input:checked + .toggle-slider { background-color: #1a73e8; }
+  .toggle-switch input:checked + .toggle-slider::before { transform: translateX(16px); }
+
+  /* Settings panel */
+  #settings-panel {
+    position: absolute;
+    top: 40px;
+    right: 40px;
+    width: 360px;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    border: 1px solid #dadce0;
+    display: none;
+    flex-direction: column;
+    padding: 14px 16px;
+    z-index: 9999;
+    font-size: 12px;
+    gap: 10px;
+  }
+  #settings-panel.show { display: flex; }
+  .settings-row { display: flex; flex-direction: column; gap: 4px; }
+  .settings-row label { font-weight: 600; color: #5f6368; font-size: 11px; text-transform: uppercase; }
+  .settings-row input[type="text"] {
+    padding: 6px 8px;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .settings-radio-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #202124; }
+  .settings-save-btn {
+    align-self: flex-end;
+    padding: 6px 14px;
+    border: none;
+    border-radius: 4px;
+    background: #1a73e8;
+    color: white;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .settings-saved-note { color: #1e8e3e; font-size: 11px; display: none; }
+
+  /* URL suggestions dropdown */
+  #url-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 32px;
+    margin-top: 4px;
+    background: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: none;
+    flex-direction: column;
+    max-height: 240px;
+    overflow-y: auto;
+    z-index: 9999;
+  }
+  #url-suggestions.show { display: flex; }
+  .suggestion-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .suggestion-item:hover { background: #f1f3f4; }
+  .suggestion-item img { width: 14px; height: 14px; flex-shrink: 0; }
+  .suggestion-title { color: #202124; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .suggestion-url { color: #70757a; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .suggestion-empty { padding: 10px 12px; color: #9aa0a6; font-size: 12px; }
+
+  /* Favorites grid (new tab page) */
   /* <————Favourits——*/
   </style>
 </head>
@@ -528,17 +758,74 @@
     <button id="btn-back" title="Back (Alt+Left)">←</button>
     <button id="btn-forward" title="Forward (Alt+Right)">→</button>
     <button id="btn-reload" title="Reload (Ctrl+R)">↻</button>
+    <button id="btn-home" title="Home">⌂</button>
     <div id="url-bar-container">
-      <input type="text" id="url-bar" placeholder="Search or enter web address" />
+      <input type="text" id="url-bar" placeholder="Search or enter web address" autocomplete="off" />
       <button id="btn-star" title="Bookmark this tab">☆</button>
+      <div id="url-suggestions"></div>
     </div>
+    <button id="mode-indicator" title="Click to relaunch this window in the other mode"></button>
     <button id="btn-shield" title="Trackers blocked: 0" style="position:relative;">🛡<span id="shield-badge" class="badge" style="display:none;">0</span></button>
     <button id="btn-downloads" title="Downloads" style="position:relative;">⬇<span id="downloads-badge" class="badge" style="display:none;">0</span></button>
+    <button id="btn-settings" title="Settings">⚙</button>
     <button id="btn-menu" title="Customize and control browser">⋮</button>
 
     <div id="downloads-panel">
       <div class="downloads-header">Downloads</div>
       <div id="downloads-list"></div>
+    </div>
+
+    <div id="shield-panel">
+      <div class="shield-section">
+        <div class="shield-toggle-row">
+          <span class="shield-section-title" style="margin:0;">Tracker &amp; Ad Blocking</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="shield-enabled-toggle" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="shield-section">
+        <div class="shield-section-title">Default block list</div>
+        <div id="shield-default-list"></div>
+      </div>
+      <div class="shield-section">
+        <div class="shield-section-title">Custom blocked hosts</div>
+        <div id="shield-custom-list"></div>
+        <div class="shield-add-row">
+          <input type="text" id="shield-add-input" placeholder="example-tracker.com" />
+          <button id="shield-add-btn">Add</button>
+        </div>
+      </div>
+      <div class="shield-section">
+        <div class="shield-toggle-row">
+          <span class="shield-section-title" style="margin:0;">Recently blocked</span>
+          <button class="shield-clear-link" id="shield-clear-log">Clear</button>
+        </div>
+        <div id="shield-log-list"></div>
+      </div>
+    </div>
+
+    <div id="settings-panel">
+      <div class="settings-row">
+        <label>Homepage address</label>
+        <input type="text" id="settings-homepage" placeholder="https://example.com" />
+      </div>
+      <div class="settings-row">
+        <label>New tabs &amp; windows open</label>
+        <div class="settings-radio-row">
+          <input type="radio" name="newTabBehavior" id="settings-newtab-favorites" value="favorites" />
+          <label for="settings-newtab-favorites" style="text-transform:none;font-weight:400;">Favorites grid</label>
+        </div>
+        <div class="settings-radio-row">
+          <input type="radio" name="newTabBehavior" id="settings-newtab-homepage" value="homepage" />
+          <label for="settings-newtab-homepage" style="text-transform:none;font-weight:400;">Homepage</label>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="settings-save-btn" id="settings-save-btn">Save</button>
+        <span class="settings-saved-note" id="settings-saved-note">Saved ✓</span>
+      </div>
     </div>
 
     <!-- Chrome Dropdown Menu -->
@@ -579,7 +866,7 @@
       </div>
       <div class="menu-divider"></div>
       <div class="menu-item" id="menu-incognito">
-        <span>New Incognito Window</span>
+        <span id="menu-incognito-label">New Window</span>
         <span class="shortcut">Ctrl+Shift+N</span>
       </div>
       <div class="menu-item" id="menu-lock">

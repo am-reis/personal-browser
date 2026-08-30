@@ -1,33 +1,47 @@
 import { app, ipcMain, BrowserWindow } from 'electron';
 import log from 'electron-log/node';
 import { applyPrivacySwitches } from './privacy-switches';
-import { registerWebviewPreload, createLockWindow, createMainWindow, createIncognitoWindow } from './window-manager';
+import {
+  registerWebviewPreload,
+  createLockWindow,
+  createBrowserWindow,
+  storeHandoffTabs,
+  consumeHandoffTabs
+} from './window-manager';
 import { registerIpcHandlers } from './ipc/data-handlers';
 import { isUnlocked, lockVault } from './vault/vault-manager';
 import { registerWebviewContextMenu } from './webview-context-menu';
-import { registerDownloadHandler } from './downloads';
+import { registerWebviewShortcutForwarding } from './webview-shortcuts';
+import { SessionTab } from '../shared/types';
 
 log.info('Application starting...');
 
 applyPrivacySwitches();
 registerWebviewPreload();
 registerWebviewContextMenu();
+registerWebviewShortcutForwarding();
 registerIpcHandlers();
 
 let lockWindow: BrowserWindow | null = null;
-let mainWindow: BrowserWindow | null = null;
-const incognitoWindows = new Set<BrowserWindow>();
+const openWindows = new Set<BrowserWindow>();
 
 app.whenReady().then(() => {
-  registerDownloadHandler(() => mainWindow);
   lockWindow = createLockWindow();
 });
 
+function trackWindow(win: BrowserWindow): void {
+  openWindows.add(win);
+  win.on('closed', () => openWindows.delete(win));
+}
+
 // Sent by the lock screen once vault:create or vault:unlock succeeds.
+// Incognito is the default mode - a normal (tracked) window is the
+// deliberate, explicit choice, opened via the "New Normal Window" action.
 ipcMain.on('app:unlocked', () => {
   if (!isUnlocked()) return; // ignore spoofed/duplicate events
 
-  mainWindow = createMainWindow();
+  const win = createBrowserWindow({ incognito: true });
+  trackWindow(win);
 
   if (lockWindow) {
     lockWindow.close();
@@ -39,22 +53,37 @@ ipcMain.on('app:unlocked', () => {
 ipcMain.on('app:lock-requested', () => {
   lockVault();
 
-  if (mainWindow) {
-    mainWindow.close();
-    mainWindow = null;
-  }
-  incognitoWindows.forEach(win => win.close());
-  incognitoWindows.clear();
+  openWindows.forEach(win => win.close());
+  openWindows.clear();
 
   lockWindow = createLockWindow();
 });
 
-ipcMain.on('app:open-incognito-window', () => {
-  if (!isUnlocked()) return; // incognito is a mode of an unlocked app, not a bypass of the lock
-  const win = createIncognitoWindow();
-  incognitoWindows.add(win);
-  win.on('closed', () => incognitoWindows.delete(win));
+// Opens a fresh window in the given mode (no tab carryover) - the
+// menu item / Ctrl+Shift+N action.
+ipcMain.on('app:open-window', (_event, opts: { incognito: boolean }) => {
+  if (!isUnlocked()) return;
+  const win = createBrowserWindow({ incognito: opts.incognito });
+  trackWindow(win);
 });
+
+// Switches the CALLING window's mode: opens a new window in the opposite
+// mode carrying over the current tabs, then closes the calling window.
+// Other open windows are untouched.
+ipcMain.handle('app:switch-mode', (event, payload: { toIncognito: boolean; tabs: SessionTab[] }) => {
+  if (!isUnlocked()) return { success: false };
+
+  const token = storeHandoffTabs(payload.tabs);
+  const newWin = createBrowserWindow({ incognito: payload.toIncognito, handoffToken: token });
+  trackWindow(newWin);
+
+  const currentWin = BrowserWindow.fromWebContents(event.sender);
+  if (currentWin) currentWin.close();
+
+  return { success: true };
+});
+
+ipcMain.handle('app:consumeHandoffTabs', (_event, token: string) => consumeHandoffTabs(token));
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

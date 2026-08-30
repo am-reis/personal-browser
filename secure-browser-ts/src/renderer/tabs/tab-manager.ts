@@ -2,6 +2,7 @@ import { tabsList, viewsContainer, urlBar, getTabCtxMenu, getTabCtxDuplicate, ge
 import { tabs, TabData, activeTabId, setActiveTabId, USER_AGENT, IS_INCOGNITO, INCOGNITO_PARTITION } from '../state';
 import { attachFindInPageListener, closeFindBar } from '../find/find-bar';
 import { updateStarButtonUI } from '../bookmarks/ui';
+import { generateFavoritesGridHtml } from '../bookmarks/favorites-grid-template';
 import { saveHistoryEntry, clearHistory } from '../history/store';
 import { generateHistoryPageHtml, CLEAR_HISTORY_FRAGMENT } from '../history/page-template';
 import { updateZoomDisplay } from '../zoom/zoom-controls';
@@ -27,15 +28,48 @@ function saveSession(): void {
   );
 }
 
-export function createTab(url: string = 'https://1.1.1.1/help', pinned = false): void {
+// Resolves what a brand-new tab (or window) should show, per the
+// user's Settings choice: the favorites grid or their homepage.
+async function resolveDefaultTabContent(): Promise<string> {
+  try {
+    const settings = await window.dataAPI.getSettings();
+    if (settings.newTabBehavior === 'homepage' && settings.homepageUrl) {
+      return settings.homepageUrl;
+    }
+  } catch {
+    // fall through to favorites
+  }
+
+  const html = await generateFavoritesGridHtml();
+  return 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
+}
+
+export function createTab(url?: string, pinned = false): void {
   const tabId = 'tab-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4);
 
-  // 1. Webview tag
+  // 1. Webview tag - starts blank if the caller didn't specify a URL; the
+  // real default content (favorites grid / homepage) is resolved async
+  // right after, since it may need an IPC round trip.
   const webview = document.createElement('webview') as Electron.WebviewTag;
-  webview.setAttribute('src', url);
+  webview.setAttribute('src', url || 'about:blank');
   webview.setAttribute('useragent', USER_AGENT);
   if (IS_INCOGNITO && INCOGNITO_PARTITION) {
     webview.setAttribute('partition', INCOGNITO_PARTITION);
+  }
+
+  if (!url) {
+    webview.addEventListener('dom-ready', function onReady() {
+      webview.removeEventListener('dom-ready', onReady);
+      // Only safe to call loadURL() here because 'dom-ready' guarantees the
+      // WebviewTag API is fully attached - mutating the src attribute a
+      // second time immediately after creation (before dom-ready) can race
+      // the custom element's own setup: the attribute changes on the DOM
+      // node, but the underlying guest never actually acts on it, silently
+      // leaving the tab on about:blank.
+      void resolveDefaultTabContent().then(resolvedUrl => {
+        safeWebviewCall(webview, w => w.loadURL(resolvedUrl), undefined);
+      });
+    });
   }
 
   webview.id = 'view-' + tabId;
@@ -115,7 +149,7 @@ export function createTab(url: string = 'https://1.1.1.1/help', pinned = false):
     if (!e.isMainFrame) return;
     if (e.errorCode === -3) return; // ERR_ABORTED - usually just a fast redirect/navigation-away
 
-    const failedUrl = e.validatedURL || url;
+    const failedUrl = e.validatedURL || url || '';
     const errorHtml = generateErrorPageHtml(failedUrl, e.errorDescription || 'Failed to load', e.errorCode);
     webview.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(errorHtml));
   });

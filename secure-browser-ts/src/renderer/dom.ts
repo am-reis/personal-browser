@@ -20,10 +20,35 @@ export const menuHistoryBtn = document.getElementById('menu-history') as HTMLDiv
 export const menuBookmarksBtn = document.getElementById('menu-bookmarks') as HTMLDivElement | null;
 export const menuLockBtn = document.getElementById('menu-lock') as HTMLDivElement | null;
 export const menuIncognitoBtn = document.getElementById('menu-incognito') as HTMLDivElement | null;
+export const menuIncognitoLabel = document.getElementById('menu-incognito-label') as HTMLSpanElement | null;
+
+// Home / mode indicator
+export const btnHome = document.getElementById('btn-home') as HTMLButtonElement | null;
+export const modeIndicator = document.getElementById('mode-indicator') as HTMLButtonElement | null;
 
 // Tracker blocking
 export const btnShield = document.getElementById('btn-shield') as HTMLButtonElement | null;
 export const getShieldBadge = () => document.getElementById('shield-badge') as HTMLSpanElement | null;
+export const getShieldPanel = () => document.getElementById('shield-panel') as HTMLDivElement | null;
+export const getShieldEnabledToggle = () => document.getElementById('shield-enabled-toggle') as HTMLInputElement | null;
+export const getShieldDefaultListEl = () => document.getElementById('shield-default-list') as HTMLDivElement | null;
+export const getShieldCustomListEl = () => document.getElementById('shield-custom-list') as HTMLDivElement | null;
+export const getShieldAddInput = () => document.getElementById('shield-add-input') as HTMLInputElement | null;
+export const getShieldAddBtn = () => document.getElementById('shield-add-btn') as HTMLButtonElement | null;
+export const getShieldLogList = () => document.getElementById('shield-log-list') as HTMLDivElement | null;
+export const getShieldClearLog = () => document.getElementById('shield-clear-log') as HTMLButtonElement | null;
+
+// Settings
+export const btnSettings = document.getElementById('btn-settings') as HTMLButtonElement | null;
+export const getSettingsPanel = () => document.getElementById('settings-panel') as HTMLDivElement | null;
+export const getSettingsHomepage = () => document.getElementById('settings-homepage') as HTMLInputElement | null;
+export const getSettingsNewTabFavorites = () => document.getElementById('settings-newtab-favorites') as HTMLInputElement | null;
+export const getSettingsNewTabHomepage = () => document.getElementById('settings-newtab-homepage') as HTMLInputElement | null;
+export const getSettingsSaveBtn = () => document.getElementById('settings-save-btn') as HTMLButtonElement | null;
+export const getSettingsSavedNote = () => document.getElementById('settings-saved-note') as HTMLSpanElement | null;
+
+// URL bar suggestions
+export const getUrlSuggestionsEl = () => document.getElementById('url-suggestions') as HTMLDivElement | null;
 
 // Downloads
 export const btnDownloads = document.getElementById('btn-downloads') as HTMLButtonElement | null;

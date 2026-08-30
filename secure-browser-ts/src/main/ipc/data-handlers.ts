@@ -3,8 +3,12 @@ import { isVaultInitialized, createVault, unlockVault, lockVault } from '../vaul
 import { getBookmarks, setBookmarks } from '../data/bookmarks-repo';
 import { getHistory, saveHistoryEntry, clearHistory } from '../data/history-repo';
 import { getSession, setSession } from '../data/session-repo';
+import { getSettings, setSettings } from '../data/settings-repo';
+import { getShieldSettings, setShieldSettings } from '../data/shield-settings-repo';
+import { getBlockedLog, clearBlockedLog } from '../blocking/blocked-log';
+import { TRACKER_HOSTNAMES } from '../blocking/tracker-list';
 import { showDownloadInFolder, openDownload, cancelDownload } from '../downloads';
-import { BookmarkEntry, SessionTab } from '../../shared/types';
+import { BookmarkEntry, SessionTab, BrowserSettings, ShieldSettings } from '../../shared/types';
 
 export function registerIpcHandlers(): void {
   ipcMain.handle('vault:isInitialized', () => isVaultInitialized());
@@ -64,6 +68,24 @@ export function registerIpcHandlers(): void {
   });
   ipcMain.handle('downloads:cancel', (_e, id: string) => {
     cancelDownload(id);
+    return { success: true };
+  });
+
+  ipcMain.handle('settings:get', () => getSettings());
+  ipcMain.handle('settings:set', (_e, settings: BrowserSettings) => {
+    setSettings(settings);
+    return { success: true };
+  });
+
+  ipcMain.handle('shield:getSettings', () => getShieldSettings());
+  ipcMain.handle('shield:setSettings', (_e, settings: ShieldSettings) => {
+    setShieldSettings(settings);
+    return { success: true };
+  });
+  ipcMain.handle('shield:getDefaultList', () => TRACKER_HOSTNAMES);
+  ipcMain.handle('shield:getBlockedLog', () => getBlockedLog());
+  ipcMain.handle('shield:clearBlockedLog', () => {
+    clearBlockedLog();
     return { success: true };
   });
 }
