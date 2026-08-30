@@ -29,6 +29,11 @@ contextBridge.exposeInMainWorld('dataAPI', {
     ipcRenderer.on('webview:open-link-in-new-tab', (_e, url: string) => callback(url));
   },
 
+  openIncognitoWindow: (): void => ipcRenderer.send('app:open-incognito-window'),
+  onTrackerBlocked: (callback: (url: string) => void): void => {
+    ipcRenderer.on('blocking:update', (_e, url: string) => callback(url));
+  },
+
   lockVault: (): Promise<{ success: boolean }> => ipcRenderer.invoke('vault:lock'),
   requestLock: (): void => ipcRenderer.send('app:lock-requested')
 });

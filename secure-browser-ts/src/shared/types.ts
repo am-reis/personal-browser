@@ -24,3 +24,9 @@ export interface SessionTab {
   url: string;
   pinned: boolean;
 }
+
+export interface PermissionDecision {
+  origin: string;
+  permission: string;
+  allowed: boolean;
+}

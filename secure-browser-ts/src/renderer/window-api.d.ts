@@ -20,6 +20,9 @@ declare global {
 
       onOpenLinkInNewTab(callback: (url: string) => void): void;
 
+      openIncognitoWindow(): void;
+      onTrackerBlocked(callback: (url: string) => void): void;
+
       lockVault(): Promise<{ success: boolean }>;
       requestLock(): void;
     };

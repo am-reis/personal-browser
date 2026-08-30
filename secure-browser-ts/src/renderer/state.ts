@@ -15,6 +15,10 @@ export interface TabData {
 export const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 
+const params = new URLSearchParams(window.location.search);
+export const IS_INCOGNITO = params.get('incognito') === '1';
+export const INCOGNITO_PARTITION = params.get('partition') || '';
+
 export const tabs: TabData[] = [];
 export let activeTabId: string | null = null;
 

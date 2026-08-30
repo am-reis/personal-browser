@@ -19,6 +19,11 @@ export const menuZoomOut = document.getElementById('menu-zoom-out') as HTMLButto
 export const menuHistoryBtn = document.getElementById('menu-history') as HTMLDivElement;
 export const menuBookmarksBtn = document.getElementById('menu-bookmarks') as HTMLDivElement | null;
 export const menuLockBtn = document.getElementById('menu-lock') as HTMLDivElement | null;
+export const menuIncognitoBtn = document.getElementById('menu-incognito') as HTMLDivElement | null;
+
+// Tracker blocking
+export const btnShield = document.getElementById('btn-shield') as HTMLButtonElement | null;
+export const getShieldBadge = () => document.getElementById('shield-badge') as HTMLSpanElement | null;
 
 // Downloads
 export const btnDownloads = document.getElementById('btn-downloads') as HTMLButtonElement | null;

@@ -1,4 +1,5 @@
 import { HistoryEntry } from '../../shared/types';
+import { IS_INCOGNITO } from '../state';
 
 export async function getStoredHistory(): Promise<HistoryEntry[]> {
   try {
@@ -9,6 +10,7 @@ export async function getStoredHistory(): Promise<HistoryEntry[]> {
 }
 
 export async function saveHistoryEntry(url: string, title: string): Promise<void> {
+  if (IS_INCOGNITO) return;
   if (!url || url.startsWith('data:') || url === 'about:blank') return;
   try {
     await window.dataAPI.saveHistoryEntry(url, title);

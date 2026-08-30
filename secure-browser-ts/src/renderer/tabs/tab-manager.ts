@@ -1,5 +1,5 @@
 import { tabsList, viewsContainer, urlBar, getTabCtxMenu, getTabCtxDuplicate, getTabCtxPin, getTabCtxMute, getTabCtxCloseOthers, getTabCtxClose } from '../dom';
-import { tabs, TabData, activeTabId, setActiveTabId, USER_AGENT } from '../state';
+import { tabs, TabData, activeTabId, setActiveTabId, USER_AGENT, IS_INCOGNITO, INCOGNITO_PARTITION } from '../state';
 import { attachFindInPageListener, closeFindBar } from '../find/find-bar';
 import { updateStarButtonUI } from '../bookmarks/ui';
 import { saveHistoryEntry, clearHistory } from '../history/store';
@@ -18,6 +18,8 @@ function currentUrlOf(t: TabData): string {
 }
 
 function saveSession(): void {
+  if (IS_INCOGNITO) return; // never persist or restore incognito tabs
+
   scheduleSessionSave((): SessionTab[] =>
     tabs
       .map(t => ({ url: currentUrlOf(t), pinned: t.pinned }))
@@ -32,6 +34,9 @@ export function createTab(url: string = 'https://1.1.1.1/help', pinned = false):
   const webview = document.createElement('webview') as Electron.WebviewTag;
   webview.setAttribute('src', url);
   webview.setAttribute('useragent', USER_AGENT);
+  if (IS_INCOGNITO && INCOGNITO_PARTITION) {
+    webview.setAttribute('partition', INCOGNITO_PARTITION);
+  }
 
   webview.id = 'view-' + tabId;
   viewsContainer.appendChild(webview);

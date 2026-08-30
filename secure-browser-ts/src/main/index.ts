@@ -1,11 +1,10 @@
 import { app, ipcMain, BrowserWindow } from 'electron';
 import log from 'electron-log/node';
 import { applyPrivacySwitches } from './privacy-switches';
-import { registerWebviewPreload, createLockWindow, createMainWindow } from './window-manager';
+import { registerWebviewPreload, createLockWindow, createMainWindow, createIncognitoWindow } from './window-manager';
 import { registerIpcHandlers } from './ipc/data-handlers';
 import { isUnlocked, lockVault } from './vault/vault-manager';
 import { registerWebviewContextMenu } from './webview-context-menu';
-import { registerPermissionHandler } from './permissions';
 import { registerDownloadHandler } from './downloads';
 
 log.info('Application starting...');
@@ -17,9 +16,9 @@ registerIpcHandlers();
 
 let lockWindow: BrowserWindow | null = null;
 let mainWindow: BrowserWindow | null = null;
+const incognitoWindows = new Set<BrowserWindow>();
 
 app.whenReady().then(() => {
-  registerPermissionHandler();
   registerDownloadHandler(() => mainWindow);
   lockWindow = createLockWindow();
 });
@@ -44,8 +43,17 @@ ipcMain.on('app:lock-requested', () => {
     mainWindow.close();
     mainWindow = null;
   }
+  incognitoWindows.forEach(win => win.close());
+  incognitoWindows.clear();
 
   lockWindow = createLockWindow();
+});
+
+ipcMain.on('app:open-incognito-window', () => {
+  if (!isUnlocked()) return; // incognito is a mode of an unlocked app, not a bypass of the lock
+  const win = createIncognitoWindow();
+  incognitoWindows.add(win);
+  win.on('closed', () => incognitoWindows.delete(win));
 });
 
 app.on('window-all-closed', () => {
