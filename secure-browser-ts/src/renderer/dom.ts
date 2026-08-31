@@ -31,6 +31,7 @@ export const btnShield = document.getElementById('btn-shield') as HTMLButtonElem
 export const getShieldBadge = () => document.getElementById('shield-badge') as HTMLSpanElement | null;
 export const getShieldPanel = () => document.getElementById('shield-panel') as HTMLDivElement | null;
 export const getShieldEnabledToggle = () => document.getElementById('shield-enabled-toggle') as HTMLInputElement | null;
+export const getShieldSpoofToggle = () => document.getElementById('shield-spoof-toggle') as HTMLInputElement | null;
 export const getShieldDefaultListEl = () => document.getElementById('shield-default-list') as HTMLDivElement | null;
 export const getShieldCustomListEl = () => document.getElementById('shield-custom-list') as HTMLDivElement | null;
 export const getShieldAddInput = () => document.getElementById('shield-add-input') as HTMLInputElement | null;

@@ -42,6 +42,18 @@ function attachBrowserWindowDefaults(win: BrowserWindow): void {
   });
 }
 
+// Webview guests have their own separate webContents - console output from
+// inside a <webview> (including its preload) does NOT bubble up to the host
+// window's webContents 'console-message' event above, so it needs its own
+// forwarder to be visible in the main process's own stdout/logs.
+app.on('web-contents-created', (_event, contents) => {
+  if (contents.getType() !== 'webview') return;
+  contents.on('console-message', (_e, level, message, line, sourceId) => {
+    // eslint-disable-next-line no-console
+    console.log(`[webview:${level}] ${message} (${sourceId}:${line})`);
+  });
+});
+
 // One-shot hand-off for tabs carried over when a window switches mode
 // (see app:switch-mode) - a token is embedded in the new window's URL, the
 // renderer redeems it once via IPC, and the entry is deleted immediately.

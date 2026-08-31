@@ -40,6 +40,7 @@ export interface ShieldSettings {
   enabled: boolean;
   disabledDefaults: string[]; // default-list hostnames the user re-enabled traffic for
   customBlocked: string[]; // user-added hostnames/keywords
+  spoofFingerprint: boolean;
 }
 
 export interface BlockedLogEntry {

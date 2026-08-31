@@ -1,5 +1,4 @@
-import { ipcMain } from 'electron';
-import { isVaultInitialized, createVault, unlockVault, lockVault } from '../vault/vault-manager';
+import { ipcMain } from 'electron';import { isVaultInitialized, createVault, unlockVault, lockVault } from '../vault/vault-manager';
 import { getBookmarks, setBookmarks } from '../data/bookmarks-repo';
 import { getHistory, saveHistoryEntry, clearHistory } from '../data/history-repo';
 import { getSession, setSession } from '../data/session-repo';
@@ -87,5 +86,12 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('shield:clearBlockedLog', () => {
     clearBlockedLog();
     return { success: true };
+  });
+
+  // Synchronous on purpose: the webview preload needs this answer before
+  // the page's own scripts run (it decides whether to inject the
+  // fingerprint-spoofing script), so an async invoke would be too late.
+  ipcMain.on('shield:getSpoofFingerprintSync', (event) => {
+    event.returnValue = getShieldSettings().spoofFingerprint;
   });
 }
