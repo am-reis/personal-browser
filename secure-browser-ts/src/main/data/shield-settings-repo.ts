@@ -6,7 +6,8 @@ const FILE = 'shield-settings.enc.json';
 const DEFAULTS: ShieldSettings = {
   enabled: true,
   disabledDefaults: [],
-  customBlocked: []
+  customBlocked: [],
+  spoofFingerprint: true
 };
 
 // Cached in memory: this is read on every subresource request, and hitting

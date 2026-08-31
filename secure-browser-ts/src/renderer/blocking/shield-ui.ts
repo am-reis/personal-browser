@@ -4,6 +4,7 @@ import {
   getShieldBadge,
   getShieldPanel,
   getShieldEnabledToggle,
+  getShieldSpoofToggle,
   getShieldDefaultListEl,
   getShieldCustomListEl,
   getShieldAddInput,
@@ -15,7 +16,7 @@ import {
 
 let blockedCount = 0;
 let defaultHostnames: string[] = [];
-let settings: ShieldSettings = { enabled: true, disabledDefaults: [], customBlocked: [] };
+let settings: ShieldSettings = { enabled: true, disabledDefaults: [], customBlocked: [], spoofFingerprint: true };
 
 function formatTime(ts: number): string {
   return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -109,6 +110,8 @@ export function initShieldPanel(): void {
         defaultHostnames = await window.dataAPI.getShieldDefaultList();
         const toggle = getShieldEnabledToggle();
         if (toggle) toggle.checked = settings.enabled;
+        const spoofToggle = getShieldSpoofToggle();
+        if (spoofToggle) spoofToggle.checked = settings.spoofFingerprint;
         renderDefaultList();
         renderCustomList();
         await renderLog();
@@ -128,6 +131,14 @@ export function initShieldPanel(): void {
   if (enabledToggle) {
     enabledToggle.addEventListener('change', async () => {
       settings.enabled = enabledToggle.checked;
+      await persist();
+    });
+  }
+
+  const spoofToggle = getShieldSpoofToggle();
+  if (spoofToggle) {
+    spoofToggle.addEventListener('change', async () => {
+      settings.spoofFingerprint = spoofToggle.checked;
       await persist();
     });
   }
