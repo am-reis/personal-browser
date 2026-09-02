@@ -1,4 +1,5 @@
-import { ipcMain } from 'electron';import { isVaultInitialized, createVault, unlockVault, lockVault } from '../vault/vault-manager';
+import { ipcMain, session as electronSession } from 'electron';
+import { isVaultInitialized, createVault, unlockVault, lockVault } from '../vault/vault-manager';
 import { getBookmarks, setBookmarks } from '../data/bookmarks-repo';
 import { getHistory, saveHistoryEntry, clearHistory } from '../data/history-repo';
 import { getSession, setSession } from '../data/session-repo';
@@ -7,6 +8,8 @@ import { getShieldSettings, setShieldSettings } from '../data/shield-settings-re
 import { getBlockedLog, clearBlockedLog } from '../blocking/blocked-log';
 import { TRACKER_HOSTNAMES } from '../blocking/tracker-list';
 import { showDownloadInFolder, openDownload, cancelDownload } from '../downloads';
+import { getAllDecisions, saveDecision, removeDecision, clearDecisions } from '../data/permissions-repo';
+import { getCacheSize, clearCache, clearAllSiteData, clearSiteData, listSiteDomains } from '../data/site-data-manager';
 import { BookmarkEntry, SessionTab, BrowserSettings, ShieldSettings } from '../../shared/types';
 
 export function registerIpcHandlers(): void {
@@ -94,4 +97,48 @@ export function registerIpcHandlers(): void {
   ipcMain.on('shield:getSpoofFingerprintSync', (event) => {
     event.returnValue = getShieldSettings().spoofFingerprint;
   });
+
+  // Per-site/per-permission management. Decisions are shared across all
+  // windows (normal and incognito alike) - they express trust in a site,
+  // not something tied to a browsing session.
+  ipcMain.handle('permissions:getAll', () => getAllDecisions());
+  ipcMain.handle('permissions:set', (_e, origin: string, permission: string, allowed: boolean) => {
+    saveDecision(origin, permission, allowed);
+    return { success: true };
+  });
+  ipcMain.handle('permissions:remove', (_e, origin: string, permission: string) => {
+    removeDecision(origin, permission);
+    return { success: true };
+  });
+  ipcMain.handle('permissions:clearAll', () => {
+    clearDecisions();
+    return { success: true };
+  });
+
+  // Cache/site-data management is scoped to the CALLING WINDOW'S OWN
+  // session. Note: the host window's own webContents always uses the
+  // default session regardless of incognito mode - only the <webview> tabs
+  // get the incognito partition (via their `partition` attribute) - so we
+  // can't infer this from event.sender.session. The renderer passes its
+  // own partition name explicitly (state.ts already tracks it) instead.
+  function resolveSession(partitionName?: string) {
+    return partitionName ? electronSession.fromPartition(partitionName) : electronSession.defaultSession;
+  }
+
+  ipcMain.handle('siteData:getCacheSize', (_e, partitionName?: string) => getCacheSize(resolveSession(partitionName)));
+  ipcMain.handle('siteData:clearCache', async (_e, partitionName?: string) => {
+    await clearCache(resolveSession(partitionName));
+    return { success: true };
+  });
+  ipcMain.handle('siteData:clearAll', async (_e, partitionName?: string) => {
+    await clearAllSiteData(resolveSession(partitionName));
+    return { success: true };
+  });
+  ipcMain.handle('siteData:clearForDomain', async (_e, domain: string, partitionName?: string) => {
+    const sess = resolveSession(partitionName);
+    await clearSiteData(`https://${domain}`, sess);
+    await clearSiteData(`http://${domain}`, sess);
+    return { success: true };
+  });
+  ipcMain.handle('siteData:listDomains', (_e, partitionName?: string) => listSiteDomains(resolveSession(partitionName)));
 }

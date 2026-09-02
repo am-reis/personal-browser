@@ -742,6 +742,88 @@
   .suggestion-empty { padding: 10px 12px; color: #9aa0a6; font-size: 12px; }
 
   /* Favorites grid (new tab page) */
+  #permissions-panel {
+    position: absolute;
+    top: 40px;
+    right: 40px;
+    width: 380px;
+    max-height: 520px;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    border: 1px solid #dadce0;
+    display: none;
+    flex-direction: column;
+    padding: 10px 0;
+    z-index: 9999;
+    font-size: 12px;
+  }
+  #permissions-panel.show { display: flex; }
+  .shield-add-row-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    background: #1a73e8;
+    color: white;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .shield-add-row-btn.danger { background: #d93025; }
+  .permissions-add-row {
+    display: flex;
+    gap: 6px;
+  }
+  .permissions-add-row input {
+    flex: 1;
+    padding: 5px 8px;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .permissions-add-row select {
+    padding: 5px 6px;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .permissions-origin-group {
+    margin-bottom: 10px;
+  }
+  .permissions-origin-name {
+    font-weight: 600;
+    color: #202124;
+    font-size: 12px;
+    margin-bottom: 4px;
+    word-break: break-all;
+  }
+  .permissions-rule-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3px 0 3px 10px;
+  }
+  .permissions-rule-type { color: #5f6368; text-transform: capitalize; }
+  .permissions-rule-state { font-weight: 500; }
+  .permissions-rule-state.allowed { color: #1e8e3e; }
+  .permissions-rule-state.blocked { color: #d93025; }
+  .permissions-rule-actions { display: flex; gap: 8px; align-items: center; }
+  .permissions-rule-actions span { cursor: pointer; font-size: 11px; color: #1a73e8; }
+  .permissions-rule-actions span.remove { color: #d93025; }
+  .site-data-domain-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    color: #202124;
+  }
+  .site-data-domain-row .clear-domain-btn {
+    color: #d93025;
+    cursor: pointer;
+    font-size: 11px;
+    background: none;
+    border: none;
+  }
   /* <————Favourits——*/
   </style>
 </head>
@@ -875,6 +957,10 @@
         <span class="shortcut">Ctrl+W</span>
       </div>
       <div class="menu-divider"></div>
+      <div class="menu-divider"></div>
+      <div class="menu-item" id="menu-site-settings">
+        <span>Site Settings</span>
+      </div>
       <div class="menu-item" id="menu-incognito">
         <span id="menu-incognito-label">New Window</span>
         <span class="shortcut">Ctrl+Shift+N</span>
@@ -882,6 +968,48 @@
       <div class="menu-item" id="menu-lock">
         <span>Lock Browser</span>
         <span class="shortcut">Ctrl+Shift+L</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="permissions-panel">
+    <div class="shield-section" style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="shield-section-title" style="margin:0; font-size:13px; text-transform:none; letter-spacing:0;">Site Settings</span>
+      <button id="permissions-close-btn" style="background:none; border:none; cursor:pointer; font-size:14px; color:#5f6368;">✕</button>
+    </div>
+
+    <div class="shield-section">
+      <div class="shield-section-title">Storage &amp; Cache</div>
+      <div id="site-data-cache-size" style="color:#5f6368; font-size:12px; margin-bottom:8px;">Cache size: …</div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button id="site-data-clear-cache-btn" class="shield-add-row-btn">Clear Cache</button>
+        <button id="site-data-clear-all-btn" class="shield-add-row-btn danger">Clear All Site Data</button>
+      </div>
+      <div id="site-data-domain-list"></div>
+    </div>
+
+    <div class="shield-section">
+      <div class="shield-toggle-row">
+        <span class="shield-section-title" style="margin:0;">Permissions</span>
+        <button class="shield-clear-link" id="permissions-clear-all-btn">Clear All</button>
+      </div>
+      <div id="permissions-list"></div>
+    </div>
+
+    <div class="shield-section">
+      <div class="shield-section-title">Add rule</div>
+      <div class="permissions-add-row">
+        <input type="text" id="permissions-add-origin" placeholder="https://example.com" />
+        <select id="permissions-add-type">
+          <option value="camera">Camera</option>
+          <option value="microphone">Microphone</option>
+          <option value="geolocation">Geolocation</option>
+          <option value="notifications">Notifications</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <button id="permissions-add-allow-btn" class="shield-add-row-btn">Allow</button>
+        <button id="permissions-add-block-btn" class="shield-add-row-btn danger">Block</button>
       </div>
     </div>
   </div>

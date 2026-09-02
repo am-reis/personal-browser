@@ -6,7 +6,8 @@ import {
   DownloadInfo,
   BrowserSettings,
   ShieldSettings,
-  BlockedLogEntry
+  BlockedLogEntry,
+  PermissionDecision
 } from '../shared/types';
 
 contextBridge.exposeInMainWorld('dataAPI', {
@@ -63,5 +64,22 @@ contextBridge.exposeInMainWorld('dataAPI', {
     ipcRenderer.invoke('app:consumeHandoffTabs', token),
 
   lockVault: (): Promise<{ success: boolean }> => ipcRenderer.invoke('vault:lock'),
-  requestLock: (): void => ipcRenderer.send('app:lock-requested')
+  requestLock: (): void => ipcRenderer.send('app:lock-requested'),
+
+  getPermissionDecisions: (): Promise<PermissionDecision[]> => ipcRenderer.invoke('permissions:getAll'),
+  setPermissionDecision: (origin: string, permission: string, allowed: boolean): Promise<{ success: boolean }> =>
+    ipcRenderer.invoke('permissions:set', origin, permission, allowed),
+  removePermissionDecision: (origin: string, permission: string): Promise<{ success: boolean }> =>
+    ipcRenderer.invoke('permissions:remove', origin, permission),
+  clearAllPermissionDecisions: (): Promise<{ success: boolean }> => ipcRenderer.invoke('permissions:clearAll'),
+
+  getCacheSize: (partitionName?: string): Promise<number> => ipcRenderer.invoke('siteData:getCacheSize', partitionName),
+  clearCache: (partitionName?: string): Promise<{ success: boolean }> =>
+    ipcRenderer.invoke('siteData:clearCache', partitionName),
+  clearAllSiteData: (partitionName?: string): Promise<{ success: boolean }> =>
+    ipcRenderer.invoke('siteData:clearAll', partitionName),
+  clearSiteDataForDomain: (domain: string, partitionName?: string): Promise<{ success: boolean }> =>
+    ipcRenderer.invoke('siteData:clearForDomain', domain, partitionName),
+  listSiteDomains: (partitionName?: string): Promise<string[]> =>
+    ipcRenderer.invoke('siteData:listDomains', partitionName)
 });
