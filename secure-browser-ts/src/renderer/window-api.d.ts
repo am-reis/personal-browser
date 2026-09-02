@@ -5,7 +5,8 @@ import {
   DownloadInfo,
   BrowserSettings,
   ShieldSettings,
-  BlockedLogEntry
+  BlockedLogEntry,
+  PermissionDecision
 } from '../shared/types';
 
 declare global {
@@ -45,6 +46,17 @@ declare global {
 
       lockVault(): Promise<{ success: boolean }>;
       requestLock(): void;
+
+      getPermissionDecisions(): Promise<PermissionDecision[]>;
+      setPermissionDecision(origin: string, permission: string, allowed: boolean): Promise<{ success: boolean }>;
+      removePermissionDecision(origin: string, permission: string): Promise<{ success: boolean }>;
+      clearAllPermissionDecisions(): Promise<{ success: boolean }>;
+
+      getCacheSize(partitionName?: string): Promise<number>;
+      clearCache(partitionName?: string): Promise<{ success: boolean }>;
+      clearAllSiteData(partitionName?: string): Promise<{ success: boolean }>;
+      clearSiteDataForDomain(domain: string, partitionName?: string): Promise<{ success: boolean }>;
+      listSiteDomains(partitionName?: string): Promise<string[]>;
     };
   }
 }

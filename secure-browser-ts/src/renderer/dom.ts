@@ -51,6 +51,21 @@ export const getSettingsSavedNote = () => document.getElementById('settings-save
 // URL bar suggestions
 export const getUrlSuggestionsEl = () => document.getElementById('url-suggestions') as HTMLDivElement | null;
 
+// Site Settings (permissions + cache/site data)
+export const menuSiteSettingsBtn = document.getElementById('menu-site-settings') as HTMLDivElement | null;
+export const getPermissionsPanel = () => document.getElementById('permissions-panel') as HTMLDivElement | null;
+export const getPermissionsCloseBtn = () => document.getElementById('permissions-close-btn') as HTMLButtonElement | null;
+export const getPermissionsList = () => document.getElementById('permissions-list') as HTMLDivElement | null;
+export const getPermissionsClearAllBtn = () => document.getElementById('permissions-clear-all-btn') as HTMLButtonElement | null;
+export const getPermissionsAddOrigin = () => document.getElementById('permissions-add-origin') as HTMLInputElement | null;
+export const getPermissionsAddType = () => document.getElementById('permissions-add-type') as HTMLSelectElement | null;
+export const getPermissionsAddAllowBtn = () => document.getElementById('permissions-add-allow-btn') as HTMLButtonElement | null;
+export const getPermissionsAddBlockBtn = () => document.getElementById('permissions-add-block-btn') as HTMLButtonElement | null;
+export const getSiteDataCacheSize = () => document.getElementById('site-data-cache-size') as HTMLDivElement | null;
+export const getSiteDataClearCacheBtn = () => document.getElementById('site-data-clear-cache-btn') as HTMLButtonElement | null;
+export const getSiteDataClearAllBtn = () => document.getElementById('site-data-clear-all-btn') as HTMLButtonElement | null;
+export const getSiteDataDomainList = () => document.getElementById('site-data-domain-list') as HTMLDivElement | null;
+
 // Downloads
 export const btnDownloads = document.getElementById('btn-downloads') as HTMLButtonElement | null;
 export const getDownloadsBadge = () => document.getElementById('downloads-badge') as HTMLSpanElement | null;
