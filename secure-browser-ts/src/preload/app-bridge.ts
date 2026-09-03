@@ -81,5 +81,9 @@ contextBridge.exposeInMainWorld('dataAPI', {
   clearSiteDataForDomain: (domain: string, partitionName?: string): Promise<{ success: boolean }> =>
     ipcRenderer.invoke('siteData:clearForDomain', domain, partitionName),
   listSiteDomains: (partitionName?: string): Promise<string[]> =>
-    ipcRenderer.invoke('siteData:listDomains', partitionName)
+    ipcRenderer.invoke('siteData:listDomains', partitionName),
+
+  minimizeWindow: (): void => ipcRenderer.send('window:minimize'),
+  toggleMaximizeWindow: (): void => ipcRenderer.send('window:toggleMaximize'),
+  closeWindow: (): void => ipcRenderer.send('window:close')
 });

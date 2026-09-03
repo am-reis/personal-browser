@@ -38,6 +38,33 @@ export async function generateFavoritesGridHtml(): Promise<string> {
           padding: 60px 24px;
         }
         .container { max-width: 720px; width: 100%; }
+        .ntp-url-form {
+          max-width: 560px;
+          margin: 0 auto 28px;
+        }
+        .ntp-url-input {
+          width: 100%;
+          font-size: 16px;
+          padding: 14px 18px;
+          border-radius: 999px;
+          border: 1px solid #dadce0;
+          background: #ffffff;
+          box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+          outline: none;
+          color: #202124;
+        }
+        .ntp-url-input:focus {
+          border-color: #1a73e8;
+          box-shadow: 0 1px 6px rgba(26,115,232,0.25);
+        }
+        .ntp-divider {
+          text-align: center;
+          color: #9aa0a6;
+          font-size: 12px;
+          margin: 8px 0 28px;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
         h1 { font-weight: 400; font-size: 22px; text-align: center; margin: 0 0 32px; color: #5f6368; }
         .grid {
           display: grid;
@@ -82,11 +109,41 @@ export async function generateFavoritesGridHtml(): Promise<string> {
     </head>
     <body>
       <div class="container">
+        <div class="ntp-url-form">
+          <input type="text" id="ntp-url-input" class="ntp-url-input" placeholder="Search or enter web address" autofocus autocomplete="off" />
+        </div>
+        <div class="ntp-divider">or choose a favorite</div>
         <h1>Favorites</h1>
         ${bookmarks.length > 0
           ? `<div class="grid">${tiles}</div>`
           : `<div class="empty">No favorites yet - star a page to see it here.</div>`}
       </div>
+      <script>
+        // This page has no access to the app's own omnibox logic (it runs
+        // as an isolated guest document, not privileged host code), so the
+        // same search-vs-url resolution from nav-controls.ts is duplicated
+        // here in plain JS. Keep the two in sync if that logic changes.
+        (function () {
+          var input = document.getElementById('ntp-url-input');
+          if (!input) return;
+          input.focus();
+
+          input.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter') return;
+            var raw = input.value.trim();
+            if (!raw) return;
+
+            var looksLikeUrl = /^https?:\\/\\//i.test(raw) || (!/\\s/.test(raw) && /\\.[a-z]{2,}$/i.test(raw));
+            var target;
+            if (looksLikeUrl) {
+              target = /^https?:\\/\\//i.test(raw) ? raw : 'https://' + raw;
+            } else {
+              target = 'https://duckduckgo.com/?q=' + encodeURIComponent(raw);
+            }
+            window.location.href = target;
+          });
+        })();
+      </script>
     </body>
     </html>
   `;

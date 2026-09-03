@@ -1,4 +1,4 @@
-import { app, BrowserWindow, session } from 'electron';
+import { app, BrowserWindow, session, Menu, MenuItem } from 'electron';
 import * as path from 'path';
 import { applySessionProtections } from './session-protections';
 import { registerDownloadHandler } from './downloads';
@@ -39,6 +39,21 @@ function attachBrowserWindowDefaults(win: BrowserWindow): void {
   win.webContents.on('console-message', (_e, level, message, line, sourceId) => {
     // eslint-disable-next-line no-console
     console.log(`[renderer:${level}] ${message} (${sourceId}:${line})`);
+  });
+
+  // Right-click context menu for the HOST window's own UI (url bar, panel
+  // inputs, etc) - previously only webview guest content had one. Only
+  // shown for editable fields, matching what a right-click on a text
+  // input should offer.
+  win.webContents.on('context-menu', (_e, params) => {
+    if (!params.isEditable) return;
+
+    const menu = new Menu();
+    menu.append(new MenuItem({ label: 'Cut', role: 'cut', enabled: params.editFlags.canCut }));
+    menu.append(new MenuItem({ label: 'Copy', role: 'copy', enabled: params.editFlags.canCopy }));
+    menu.append(new MenuItem({ label: 'Paste', role: 'paste', enabled: params.editFlags.canPaste }));
+    menu.append(new MenuItem({ label: 'Select All', role: 'selectAll' }));
+    menu.popup();
   });
 }
 
@@ -90,6 +105,11 @@ export function createBrowserWindow(opts: CreateWindowOptions): BrowserWindow {
     title: isIncognito ? 'Secure Browser (Incognito)' : 'Secure Browser',
     autoHideMenuBar: true,
     icon: ICON_PATH,
+    // Fully custom chrome: no native title bar or window controls at all.
+    // Our own #window-controls (minimize/maximize/close) and #drag-region
+    // in index.html replace them, on every platform, so behavior is
+    // consistent rather than mimicking any particular OS's native look.
+    frame: false,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,

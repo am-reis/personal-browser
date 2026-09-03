@@ -26,6 +26,27 @@ export const menuIncognitoLabel = document.getElementById('menu-incognito-label'
 export const btnHome = document.getElementById('btn-home') as HTMLButtonElement | null;
 export const modeIndicator = document.getElementById('mode-indicator') as HTMLButtonElement | null;
 
+// Browser header layout: current-tab (hover-expand address bar) and
+// tab-list-container (fold/expand tab strip)
+export const browserHeader = document.getElementById('browser-header') as HTMLDivElement | null;
+export const currentTab = document.getElementById('current-tab') as HTMLDivElement | null;
+export const currentTabTitle = document.getElementById('current-tab-title') as HTMLSpanElement | null;
+export const currentTabHostname = document.getElementById('current-tab-hostname') as HTMLSpanElement | null;
+export const tabListContainer = document.getElementById('tab-list-container') as HTMLDivElement | null;
+export const tabListFoldIcon = document.getElementById('tab-list-fold-icon') as HTMLButtonElement | null;
+export const tabScrollLeftBtn = document.getElementById('tab-scroll-left') as HTMLButtonElement | null;
+export const tabScrollRightBtn = document.getElementById('tab-scroll-right') as HTMLButtonElement | null;
+export const tabsListScroll = document.getElementById('tabs-list-scroll') as HTMLDivElement | null;
+export const btnFavoritesToggle = document.getElementById('btn-favorites-toggle') as HTMLButtonElement | null;
+export const tabListFoldLabel = document.getElementById('tab-list-fold-label') as HTMLSpanElement | null;
+export const tabScrollGroup = document.getElementById('tab-scroll-group') as HTMLDivElement | null;
+
+// Window controls (custom, since the window is frame:false)
+export const dragRegion = document.getElementById('drag-region') as HTMLDivElement | null;
+export const winMinimizeBtn = document.getElementById('win-minimize') as HTMLButtonElement | null;
+export const winMaximizeBtn = document.getElementById('win-maximize') as HTMLButtonElement | null;
+export const winCloseBtn = document.getElementById('win-close') as HTMLButtonElement | null;
+
 // Tracker blocking
 export const btnShield = document.getElementById('btn-shield') as HTMLButtonElement | null;
 export const getShieldBadge = () => document.getElementById('shield-badge') as HTMLSpanElement | null;
@@ -93,6 +114,9 @@ export const getFindCloseBtn = () => document.getElementById('find-close') as HT
 // Bookmarks / Favorites
 export const getStarBtn = () => document.getElementById('btn-star') as HTMLButtonElement | null;
 export const getBookmarksBar = () => document.getElementById('bookmarks-bar') as HTMLDivElement | null;
+export const getBookmarksBarWrapper = () => document.getElementById('bookmarks-bar-wrapper') as HTMLDivElement | null;
+export const getBookmarksScrollLeft = () => document.getElementById('bookmarks-scroll-left') as HTMLButtonElement | null;
+export const getBookmarksScrollRight = () => document.getElementById('bookmarks-scroll-right') as HTMLButtonElement | null;
 
 // Bookmarks context menu
 export const getCtxMenu = () => document.getElementById('bookmark-context-menu') as HTMLDivElement | null;

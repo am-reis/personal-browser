@@ -1,4 +1,4 @@
-import { escapeHtml, getStarBtn, getBookmarksBar, getCtxMenu, getCtxEdit, getCtxDelete, chromeMenu, menuBookmarksBtn } from '../dom';
+import { escapeHtml, getStarBtn, getBookmarksBar, getBookmarksBarWrapper, getBookmarksScrollLeft, getBookmarksScrollRight, getCtxMenu, getCtxEdit, getCtxDelete, chromeMenu, menuBookmarksBtn, btnFavoritesToggle } from '../dom';
 import { getActiveWebview } from '../state';
 import { getStoredBookmarks, getFaviconUrl, isBookmarked, toggleBookmark } from './store';
 import { createTab } from '../tabs/tab-manager';
@@ -137,6 +137,30 @@ export function initBookmarks(): void {
     menuBookmarksBtn.addEventListener('click', () => {
       if (chromeMenu) chromeMenu.classList.remove('show');
       openBookmarksPage();
+    });
+  }
+
+  if (btnFavoritesToggle) {
+    const toggleBtn = btnFavoritesToggle;
+    toggleBtn.addEventListener('click', () => {
+      const wrapper = getBookmarksBarWrapper();
+      if (!wrapper) return;
+      const nowShown = wrapper.classList.toggle('show');
+      toggleBtn.classList.toggle('starred', nowShown);
+    });
+  }
+
+  const scrollLeftBtn = getBookmarksScrollLeft();
+  if (scrollLeftBtn) {
+    scrollLeftBtn.addEventListener('click', () => {
+      getBookmarksBar()?.scrollBy({ left: -150, behavior: 'smooth' });
+    });
+  }
+
+  const scrollRightBtn = getBookmarksScrollRight();
+  if (scrollRightBtn) {
+    scrollRightBtn.addEventListener('click', () => {
+      getBookmarksBar()?.scrollBy({ left: 150, behavior: 'smooth' });
     });
   }
 
