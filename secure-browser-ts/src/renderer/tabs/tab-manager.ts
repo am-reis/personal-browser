@@ -9,6 +9,8 @@ import { updateZoomDisplay } from '../zoom/zoom-controls';
 import { safeWebviewCall } from '../webview-utils';
 import { generateErrorPageHtml } from '../errors/error-page-template';
 import { scheduleSessionSave } from '../session/session-store';
+import { updateCurrentTabLabel } from '../header/current-tab';
+import { collapseTabList } from '../header/tab-list-fold';
 import { SessionTab } from '../../shared/types';
 
 let selectedTabId: string | null = null;
@@ -95,7 +97,10 @@ export function createTab(url?: string, pinned = false): void {
   // Handlers
   tabElem.addEventListener('click', (e: MouseEvent) => {
     const target = e.target as HTMLElement;
-    if (!target.classList.contains('tab-close')) switchTab(tabId);
+    if (!target.classList.contains('tab-close')) {
+      switchTab(tabId);
+      collapseTabList();
+    }
   });
 
   tabElem.addEventListener('contextmenu', (e: MouseEvent) => {
@@ -117,6 +122,7 @@ export function createTab(url?: string, pinned = false): void {
     if (titleSpan) titleSpan.textContent = e.title || 'Untitled';
 
     const currentUrl = safeWebviewCall(webview, w => w.getURL(), '');
+    if (activeTabId === tabId) updateCurrentTabLabel(e.title || 'Untitled', currentUrl);
     if (currentUrl && !currentUrl.startsWith('data:')) {
       void saveHistoryEntry(currentUrl, e.title);
     }
@@ -126,6 +132,7 @@ export function createTab(url?: string, pinned = false): void {
     if (activeTabId === tabId) {
       urlBar.value = e.url;
       void updateStarButtonUI(e.url);
+      updateCurrentTabLabel(safeWebviewCall(webview, w => w.getTitle(), ''), e.url);
     }
     void saveHistoryEntry(e.url, safeWebviewCall(webview, w => w.getTitle(), ''));
     saveSession();
@@ -141,7 +148,10 @@ export function createTab(url?: string, pinned = false): void {
       return;
     }
 
-    if (activeTabId === tabId) urlBar.value = e.url;
+    if (activeTabId === tabId) {
+      urlBar.value = e.url;
+      updateCurrentTabLabel(safeWebviewCall(webview, w => w.getTitle(), ''), e.url);
+    }
     void saveHistoryEntry(e.url, safeWebviewCall(webview, w => w.getTitle(), ''));
   });
 
@@ -175,6 +185,7 @@ export function switchTab(tabId: string): void {
       urlBar.value = currentUrl;
       updateZoomDisplay(t.zoomFactor);
       void updateStarButtonUI(currentUrl);
+      updateCurrentTabLabel(safeWebviewCall(t.webview, wv => wv.getTitle(), ''), currentUrl);
     } else {
       t.tabElem.classList.remove('active');
       t.webview.classList.remove('active');

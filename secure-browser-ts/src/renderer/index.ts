@@ -8,6 +8,8 @@ import { initShieldPanel } from './blocking/shield-ui';
 import { initSettingsPanel } from './settings/settings-ui';
 import { initModeIndicator } from './mode/mode-indicator';
 import { initSiteSettings } from './site-settings/site-settings-ui';
+import { initCurrentTab } from './header/current-tab';
+import { initTabListFold } from './header/tab-list-fold';
 import { createTab, initTabManager } from './tabs/tab-manager';
 import { getSessionTabs } from './session/session-store';
 import { IS_INCOGNITO } from './state';
@@ -45,6 +47,8 @@ async function bootstrap(): Promise<void> {
   initSettingsPanel();
   initModeIndicator();
   initSiteSettings();
+  initCurrentTab();
+  initTabListFold();
   initTabManager();
 
   // Shortcuts pressed while focus is inside a webview's page content are

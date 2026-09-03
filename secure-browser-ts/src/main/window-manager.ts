@@ -90,6 +90,11 @@ export function createBrowserWindow(opts: CreateWindowOptions): BrowserWindow {
     title: isIncognito ? 'Secure Browser (Incognito)' : 'Secure Browser',
     autoHideMenuBar: true,
     icon: ICON_PATH,
+    // macOS: keeps the native traffic lights but removes the native title
+    // bar strip, so our own #browser-header sits right at the top with a
+    // reserved drag region for them (see #drag-region in index.html).
+    // Other platforms keep the default frame for now.
+    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : undefined,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,

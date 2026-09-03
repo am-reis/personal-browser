@@ -1,4 +1,4 @@
-import { escapeHtml, getStarBtn, getBookmarksBar, getCtxMenu, getCtxEdit, getCtxDelete, chromeMenu, menuBookmarksBtn } from '../dom';
+import { escapeHtml, getStarBtn, getBookmarksBar, getCtxMenu, getCtxEdit, getCtxDelete, chromeMenu, menuBookmarksBtn, btnFavoritesToggle } from '../dom';
 import { getActiveWebview } from '../state';
 import { getStoredBookmarks, getFaviconUrl, isBookmarked, toggleBookmark } from './store';
 import { createTab } from '../tabs/tab-manager';
@@ -137,6 +137,16 @@ export function initBookmarks(): void {
     menuBookmarksBtn.addEventListener('click', () => {
       if (chromeMenu) chromeMenu.classList.remove('show');
       openBookmarksPage();
+    });
+  }
+
+  if (btnFavoritesToggle) {
+    const toggleBtn = btnFavoritesToggle;
+    toggleBtn.addEventListener('click', () => {
+      const bar = getBookmarksBar();
+      if (!bar) return;
+      const nowShown = bar.classList.toggle('show');
+      toggleBtn.classList.toggle('starred', nowShown);
     });
   }
 

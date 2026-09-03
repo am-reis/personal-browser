@@ -28,31 +28,114 @@
       background-color: #e8eaed;
     }
 
-    /* Tab Bar */
-    #tab-bar {
-      height: 36px;
-      display: flex;
-      align-items: flex-end;
-      padding: 4px 8px 0 8px;
-      gap: 4px;
-      background-color: #dee1e6;
-      user-select: none;
-    }
-    .tab {
-      height: 32px;
-      max-width: 200px;
-      min-width: 120px;
-      background: #cbcfd5;
-      border-radius: 8px 8px 0 0;
+    /* Unified header bar: replaces the old separate #tab-bar + #toolbar */
+    #browser-header {
+      height: 40px;
       display: flex;
       align-items: center;
-      padding: 0 10px;
-      gap: 8px;
+      background-color: #dee1e6;
+      border-bottom: 1px solid #c8ccd1;
+      position: relative;
+      padding: 0 6px;
+      gap: 4px;
+      user-select: none;
+    }
+    #drag-region {
+      width: 72px;
+      height: 100%;
+      flex-shrink: 0;
+      -webkit-app-region: drag;
+    }
+    #browser-header > *:not(#drag-region) {
+      -webkit-app-region: no-drag;
+    }
+
+    /* Tab list: folded by default, expands on hover */
+    #tab-list-container {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      flex: 0 0 36px;
+      overflow: hidden;
+      transition: flex-basis 0.18s ease;
+      gap: 2px;
+      min-width: 0;
+    }
+    #tab-list-container.expanded {
+      flex: 1 1 auto;
+      min-width: 200px;
+    }
+    #tab-list-fold-icon {
+      flex-shrink: 0;
+      width: 32px;
+      height: 28px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 14px;
+      border-radius: 6px;
+      color: #3c4043;
+    }
+    #tab-list-fold-icon:hover {
+      background: rgba(0, 0, 0, 0.08);
+    }
+    #tab-scroll-left, #tab-scroll-right {
+      display: none;
+      flex-shrink: 0;
+      width: 18px;
+      height: 28px;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 14px;
+      color: #5f6368;
+    }
+    #tab-scroll-left:hover, #tab-scroll-right:hover {
+      background: rgba(0, 0, 0, 0.08);
+    }
+    #tab-list-container.expanded #tab-scroll-left,
+    #tab-list-container.expanded #tab-scroll-right {
+      display: flex;
+    }
+    #tabs-list-scroll {
+      display: none;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+    }
+    #tabs-list-scroll::-webkit-scrollbar { display: none; }
+    #tab-list-container.expanded #tabs-list-scroll {
+      display: block;
+    }
+    #tab-list-container:not(.expanded) #btn-new-tab {
+      display: none;
+    }
+    #tabs-list {
+      display: flex;
+      gap: 4px;
+      height: 100%;
+      align-items: center;
+    }
+    .tab {
+      height: 28px;
+      max-width: 160px;
+      min-width: 90px;
+      background: #f1f3f4;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      gap: 6px;
       font-size: 12px;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .tab.active {
-      background: #f1f3f4;
+      background: #ffffff;
       font-weight: 500;
     }
     .tab-title {
@@ -69,33 +152,90 @@
       align-items: center;
       justify-content: center;
       font-size: 10px;
+      flex-shrink: 0;
     }
     .tab-close:hover {
       background-color: rgba(0, 0, 0, 0.15);
     }
     #btn-new-tab {
-      width: 28px;
-      height: 28px;
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: none;
       background: none;
       cursor: pointer;
-      font-size: 16px;
+      font-size: 15px;
     }
     #btn-new-tab:hover {
       background-color: rgba(0, 0, 0, 0.1);
     }
 
-    /* Navigation Toolbar */
-    #toolbar {
-      height: 44px;
-      background-color: #f1f3f4;
+    /* Current-tab: collapsed title+hostname label, expands into the full
+       url bar on hover; stays expanded while the url bar has focus. */
+    #current-tab {
       display: flex;
       align-items: center;
-      padding: 0 8px;
+      height: 100%;
+      flex: 1 1 auto;
+      min-width: 0;
       gap: 6px;
-      border-bottom: 1px solid #dadce0;
+      padding: 0 10px;
+      border-radius: 6px;
+      cursor: text;
       position: relative;
+    }
+    #current-tab:hover, #current-tab.expanded {
+      background: rgba(255, 255, 255, 0.6);
+    }
+    #current-tab-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: #202124;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 260px;
+    }
+    #current-tab-hostname {
+      font-size: 11px;
+      color: #80868b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #current-tab.expanded #current-tab-title,
+    #current-tab.expanded #current-tab-hostname {
+      display: none;
+    }
+    #current-tab #url-bar-container {
+      display: none;
+      flex: 1 1 auto;
+      position: relative;
+      align-items: center;
+    }
+    #current-tab.expanded #url-bar-container {
+      display: flex;
+    }
+
+    #header-controls {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    /* While either side is expanded, it takes the space of its siblings */
+    #browser-header.address-expanded #tab-list-container,
+    #browser-header.address-expanded #header-controls {
+      display: none;
+    }
+    #browser-header.tablist-expanded #current-tab,
+    #browser-header.tablist-expanded #header-controls {
+      display: none;
+    }
+    #browser-header.tablist-expanded #tab-list-container {
+      flex: 1 1 auto;
     }
     button {
       background: none;
@@ -273,16 +413,19 @@
 
   /* Bookmarks Bar */
 #bookmarks-bar {
+    display: none;
     height: 32px;
     min-height: 32px; /* Prevents container collapse */
     background-color: #f1f3f4;
-    display: flex;
     align-items: center;
     padding: 0 12px;
     gap: 6px;
     border-bottom: 1px solid #dadce0;
     overflow-x: auto;
     user-select: none;
+  }
+  #bookmarks-bar.show {
+    display: flex;
   }
 
 .bookmark-item {
@@ -829,32 +972,47 @@
 </head>
 <body>
 
-  <!-- Tab Bar -->
-  <div id="tab-bar">
-    <div id="tabs-list" style="display:flex; gap:4px;"></div>
-    <button id="btn-new-tab" title="New Tab (Ctrl+T)">+</button>
-  </div>
+  <!-- Browser header: replaces the old separate tab-bar + toolbar -->
+  <div id="browser-header">
+    <div id="drag-region"></div>
 
-  <!-- Navigation Toolbar -->
-  <div id="toolbar">
+    <div id="tab-list-container">
+      <button id="tab-list-fold-icon" title="Tabs">🗂</button>
+      <button id="tab-scroll-left" title="Scroll tabs left">‹</button>
+      <div id="tabs-list-scroll">
+        <div id="tabs-list"></div>
+      </div>
+      <button id="tab-scroll-right" title="Scroll tabs right">›</button>
+      <button id="btn-new-tab" title="New Tab (Ctrl+T)">+</button>
+    </div>
+
+    <div id="current-tab">
+      <span id="current-tab-title">New Tab</span>
+      <span id="current-tab-hostname"></span>
+      <div id="url-bar-container">
+        <input type="text" id="url-bar" placeholder="Search or enter web address" autocomplete="off" />
+        <button id="btn-star" title="Bookmark this tab">☆</button>
+        <div id="url-suggestions"></div>
+      </div>
+    </div>
+
+    <div id="header-controls">
     <button id="btn-back" title="Back (Alt+Left)">←</button>
     <button id="btn-forward" title="Forward (Alt+Right)">→</button>
     <button id="btn-reload" title="Reload (Ctrl+R)">↻</button>
     <button id="btn-home" title="Home">⌂</button>
-    <div id="url-bar-container">
-      <input type="text" id="url-bar" placeholder="Search or enter web address" autocomplete="off" />
-      <button id="btn-star" title="Bookmark this tab">☆</button>
-      <div id="url-suggestions"></div>
-    </div>
+    <button id="btn-favorites-toggle" title="Show/hide favorites bar">⭐</button>
     <button id="mode-indicator" title="Click to relaunch this window in the other mode"></button>
     <button id="btn-shield" title="Trackers blocked: 0" style="position:relative;">🛡<span id="shield-badge" class="badge" style="display:none;">0</span></button>
     <button id="btn-downloads" title="Downloads" style="position:relative;">⬇<span id="downloads-badge" class="badge" style="display:none;">0</span></button>
     <button id="btn-settings" title="Settings">⚙</button>
     <button id="btn-menu" title="Customize and control browser">⋮</button>
+    </div>
 
     <div id="downloads-panel">
       <div class="downloads-header">Downloads</div>
       <div id="downloads-list"></div>
+
     </div>
 
     <div id="shield-panel">
@@ -1012,6 +1170,7 @@
         <button id="permissions-add-block-btn" class="shield-add-row-btn danger">Block</button>
       </div>
     </div>
+  </div>
   </div>
 
   <!-- Favourits bar -->

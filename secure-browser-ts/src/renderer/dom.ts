@@ -26,6 +26,19 @@ export const menuIncognitoLabel = document.getElementById('menu-incognito-label'
 export const btnHome = document.getElementById('btn-home') as HTMLButtonElement | null;
 export const modeIndicator = document.getElementById('mode-indicator') as HTMLButtonElement | null;
 
+// Browser header layout: current-tab (hover-expand address bar) and
+// tab-list-container (fold/expand tab strip)
+export const browserHeader = document.getElementById('browser-header') as HTMLDivElement | null;
+export const currentTab = document.getElementById('current-tab') as HTMLDivElement | null;
+export const currentTabTitle = document.getElementById('current-tab-title') as HTMLSpanElement | null;
+export const currentTabHostname = document.getElementById('current-tab-hostname') as HTMLSpanElement | null;
+export const tabListContainer = document.getElementById('tab-list-container') as HTMLDivElement | null;
+export const tabListFoldIcon = document.getElementById('tab-list-fold-icon') as HTMLButtonElement | null;
+export const tabScrollLeftBtn = document.getElementById('tab-scroll-left') as HTMLButtonElement | null;
+export const tabScrollRightBtn = document.getElementById('tab-scroll-right') as HTMLButtonElement | null;
+export const tabsListScroll = document.getElementById('tabs-list-scroll') as HTMLDivElement | null;
+export const btnFavoritesToggle = document.getElementById('btn-favorites-toggle') as HTMLButtonElement | null;
+
 // Tracker blocking
 export const btnShield = document.getElementById('btn-shield') as HTMLButtonElement | null;
 export const getShieldBadge = () => document.getElementById('shield-badge') as HTMLSpanElement | null;
