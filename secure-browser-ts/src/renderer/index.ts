@@ -10,6 +10,7 @@ import { initModeIndicator } from './mode/mode-indicator';
 import { initSiteSettings } from './site-settings/site-settings-ui';
 import { initCurrentTab } from './header/current-tab';
 import { initTabListFold } from './header/tab-list-fold';
+import { initWindowControls } from './header/window-controls';
 import { createTab, initTabManager } from './tabs/tab-manager';
 import { getSessionTabs } from './session/session-store';
 import { IS_INCOGNITO } from './state';
@@ -49,6 +50,7 @@ async function bootstrap(): Promise<void> {
   initSiteSettings();
   initCurrentTab();
   initTabListFold();
+  initWindowControls();
   initTabManager();
 
   // Shortcuts pressed while focus is inside a webview's page content are

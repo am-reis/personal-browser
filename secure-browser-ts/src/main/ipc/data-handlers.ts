@@ -1,4 +1,4 @@
-import { ipcMain, session as electronSession } from 'electron';
+import { ipcMain, session as electronSession, BrowserWindow } from 'electron';
 import { isVaultInitialized, createVault, unlockVault, lockVault } from '../vault/vault-manager';
 import { getBookmarks, setBookmarks } from '../data/bookmarks-repo';
 import { getHistory, saveHistoryEntry, clearHistory } from '../data/history-repo';
@@ -141,4 +141,19 @@ export function registerIpcHandlers(): void {
     return { success: true };
   });
   ipcMain.handle('siteData:listDomains', (_e, partitionName?: string) => listSiteDomains(resolveSession(partitionName)));
+
+  // Custom window controls (frame: false means Electron draws none of
+  // this for us - see #window-controls in index.html).
+  ipcMain.on('window:minimize', (event) => {
+    BrowserWindow.fromWebContents(event.sender)?.minimize();
+  });
+  ipcMain.on('window:toggleMaximize', (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) return;
+    if (win.isMaximized()) win.unmaximize();
+    else win.maximize();
+  });
+  ipcMain.on('window:close', (event) => {
+    BrowserWindow.fromWebContents(event.sender)?.close();
+  });
 }

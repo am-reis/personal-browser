@@ -41,49 +41,112 @@
       user-select: none;
     }
     #drag-region {
-      width: 72px;
+      width: 108px;
       height: 100%;
       flex-shrink: 0;
       -webkit-app-region: drag;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.05);
+      border-radius: 6px;
+      transition: background 0.12s ease;
+    }
+    #drag-region:hover {
+      background: rgba(0, 0, 0, 0.1);
+    }
+    #drag-region-icon {
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: #80868b;
+      -webkit-app-region: drag;
+      pointer-events: none;
     }
     #browser-header > *:not(#drag-region) {
       -webkit-app-region: no-drag;
     }
 
-    /* Tab list: folded by default, expands on hover */
+    /* Window controls (custom, replacing the native frame entirely) */
+    #window-controls {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+      margin-left: 4px;
+    }
+    #window-controls button {
+      width: 30px;
+      height: 26px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 12px;
+      color: #5f6368;
+      border-radius: 6px;
+    }
+    #window-controls button:hover {
+      background: rgba(0, 0, 0, 0.1);
+    }
+    #win-close:hover {
+      background: #e81123 !important;
+      color: #ffffff;
+    }
+
+    /* Tab list: compact by default (shows a short label, not just an icon),
+       expands on hover or when locked open via a click */
     #tab-list-container {
       display: flex;
       align-items: center;
       height: 100%;
-      flex: 0 0 36px;
+      flex: 0 1 auto;
+      max-width: 220px;
       overflow: hidden;
-      transition: flex-basis 0.18s ease;
+      transition: flex-basis 0.18s ease, max-width 0.18s ease;
       gap: 2px;
       min-width: 0;
     }
     #tab-list-container.expanded {
       flex: 1 1 auto;
+      max-width: none;
       min-width: 200px;
     }
     #tab-list-fold-icon {
-      flex-shrink: 0;
-      width: 32px;
+      flex-shrink: 1;
+      min-width: 0;
       height: 28px;
       border: none;
       background: none;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 12px;
       border-radius: 6px;
       color: #3c4043;
+      padding: 0 8px;
+      max-width: 220px;
     }
     #tab-list-fold-icon:hover {
       background: rgba(0, 0, 0, 0.08);
     }
-    #tab-scroll-left, #tab-scroll-right {
+    #tab-list-fold-label {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #tab-list-container.expanded #tab-list-fold-icon {
       display: none;
+    }
+    #tab-scroll-group {
+      display: none;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 0;
+      margin-left: auto;
+    }
+    #tab-scroll-left, #tab-scroll-right {
       flex-shrink: 0;
       width: 18px;
       height: 28px;
+      display: flex;
       align-items: center;
       justify-content: center;
       border: none;
@@ -95,8 +158,7 @@
     #tab-scroll-left:hover, #tab-scroll-right:hover {
       background: rgba(0, 0, 0, 0.08);
     }
-    #tab-list-container.expanded #tab-scroll-left,
-    #tab-list-container.expanded #tab-scroll-right {
+    #tab-list-container.expanded #tab-scroll-group {
       display: flex;
     }
     #tabs-list-scroll {
@@ -110,9 +172,6 @@
     #tabs-list-scroll::-webkit-scrollbar { display: none; }
     #tab-list-container.expanded #tabs-list-scroll {
       display: block;
-    }
-    #tab-list-container:not(.expanded) #btn-new-tab {
-      display: none;
     }
     #tabs-list {
       display: flex;
@@ -225,7 +284,8 @@
       flex-shrink: 0;
     }
 
-    /* While either side is expanded, it takes the space of its siblings */
+    /* While either side is expanded, it takes the space of its siblings.
+       #drag-region and #window-controls are deliberately never hidden. */
     #browser-header.address-expanded #tab-list-container,
     #browser-header.address-expanded #header-controls {
       display: none;
@@ -236,6 +296,7 @@
     }
     #browser-header.tablist-expanded #tab-list-container {
       flex: 1 1 auto;
+      max-width: none;
     }
     button {
       background: none;
@@ -412,21 +473,45 @@
   }
 
   /* Bookmarks Bar */
-#bookmarks-bar {
+#bookmarks-bar-wrapper {
     display: none;
-    height: 32px;
-    min-height: 32px; /* Prevents container collapse */
-    background-color: #f1f3f4;
     align-items: center;
-    padding: 0 12px;
-    gap: 6px;
+    height: 32px;
+    min-height: 32px;
+    background-color: #f1f3f4;
     border-bottom: 1px solid #dadce0;
-    overflow-x: auto;
     user-select: none;
   }
-  #bookmarks-bar.show {
+  #bookmarks-bar-wrapper.show {
     display: flex;
   }
+  .bookmarks-scroll-btn {
+    flex-shrink: 0;
+    width: 20px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 14px;
+    color: #5f6368;
+  }
+  .bookmarks-scroll-btn:hover {
+    background: rgba(0, 0, 0, 0.06);
+  }
+  #bookmarks-bar {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 6px;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #bookmarks-bar::-webkit-scrollbar { display: none; }
 
 .bookmark-item {
     display: flex;
@@ -974,15 +1059,21 @@
 
   <!-- Browser header: replaces the old separate tab-bar + toolbar -->
   <div id="browser-header">
-    <div id="drag-region"></div>
+    <div id="drag-region" title="Drag to move the window">
+      <span id="drag-region-icon">⣿⣿⣿</span>
+    </div>
 
     <div id="tab-list-container">
-      <button id="tab-list-fold-icon" title="Tabs">🗂</button>
-      <button id="tab-scroll-left" title="Scroll tabs left">‹</button>
+      <button id="tab-list-fold-icon" title="Tabs">
+        <span id="tab-list-fold-label">New Tab</span>
+      </button>
       <div id="tabs-list-scroll">
         <div id="tabs-list"></div>
       </div>
-      <button id="tab-scroll-right" title="Scroll tabs right">›</button>
+      <div id="tab-scroll-group">
+        <button id="tab-scroll-left" title="Scroll tabs left">‹</button>
+        <button id="tab-scroll-right" title="Scroll tabs right">›</button>
+      </div>
       <button id="btn-new-tab" title="New Tab (Ctrl+T)">+</button>
     </div>
 
@@ -1007,6 +1098,12 @@
     <button id="btn-downloads" title="Downloads" style="position:relative;">⬇<span id="downloads-badge" class="badge" style="display:none;">0</span></button>
     <button id="btn-settings" title="Settings">⚙</button>
     <button id="btn-menu" title="Customize and control browser">⋮</button>
+    </div>
+
+    <div id="window-controls">
+      <button id="win-minimize" title="Minimize">─</button>
+      <button id="win-maximize" title="Maximize">▢</button>
+      <button id="win-close" title="Close">✕</button>
     </div>
 
     <div id="downloads-panel">
@@ -1171,10 +1268,13 @@
       </div>
     </div>
   </div>
-  </div>
 
   <!-- Favourits bar -->
-  <div id="bookmarks-bar"></div>
+  <div id="bookmarks-bar-wrapper">
+    <button id="bookmarks-scroll-left" class="bookmarks-scroll-btn" title="Scroll left">‹</button>
+    <div id="bookmarks-bar"></div>
+    <button id="bookmarks-scroll-right" class="bookmarks-scroll-btn" title="Scroll right">›</button>
+  </div>
 
   <!-- Webview Container --> 
   <div id="views-container">

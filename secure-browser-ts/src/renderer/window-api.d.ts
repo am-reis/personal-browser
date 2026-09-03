@@ -57,6 +57,10 @@ declare global {
       clearAllSiteData(partitionName?: string): Promise<{ success: boolean }>;
       clearSiteDataForDomain(domain: string, partitionName?: string): Promise<{ success: boolean }>;
       listSiteDomains(partitionName?: string): Promise<string[]>;
+
+      minimizeWindow(): void;
+      toggleMaximizeWindow(): void;
+      closeWindow(): void;
     };
   }
 }

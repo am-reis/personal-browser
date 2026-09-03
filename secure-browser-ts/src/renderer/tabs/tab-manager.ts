@@ -10,7 +10,7 @@ import { safeWebviewCall } from '../webview-utils';
 import { generateErrorPageHtml } from '../errors/error-page-template';
 import { scheduleSessionSave } from '../session/session-store';
 import { updateCurrentTabLabel } from '../header/current-tab';
-import { collapseTabList } from '../header/tab-list-fold';
+import { collapseTabList, updateTabListFoldLabel } from '../header/tab-list-fold';
 import { SessionTab } from '../../shared/types';
 
 let selectedTabId: string | null = null;
@@ -123,6 +123,7 @@ export function createTab(url?: string, pinned = false): void {
 
     const currentUrl = safeWebviewCall(webview, w => w.getURL(), '');
     if (activeTabId === tabId) updateCurrentTabLabel(e.title || 'Untitled', currentUrl);
+    updateTabListFoldLabel();
     if (currentUrl && !currentUrl.startsWith('data:')) {
       void saveHistoryEntry(currentUrl, e.title);
     }
@@ -171,6 +172,7 @@ export function createTab(url?: string, pinned = false): void {
 
   attachFindInPageListener(webview);
   switchTab(tabId);
+  updateTabListFoldLabel();
   saveSession();
 }
 
@@ -192,6 +194,7 @@ export function switchTab(tabId: string): void {
     }
   });
 
+  updateTabListFoldLabel();
   closeFindBar();
 }
 
@@ -214,6 +217,7 @@ export function closeTab(tabId: string | null): void {
     }
   }
 
+  updateTabListFoldLabel();
   saveSession();
 }
 
