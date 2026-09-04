@@ -24,7 +24,7 @@
   },
   "build": {
     "appId": "com.securebrowser.app",
-    "productName": "ReisWebBrowser",
+    "productName": "Private Browsing - by Reis",
     "directories": {
       "output": "out"
     },
