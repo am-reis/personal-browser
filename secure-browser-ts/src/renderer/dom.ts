@@ -30,9 +30,19 @@ export const modeIndicator = document.getElementById('mode-indicator') as HTMLBu
 // tab-list-container (fold/expand tab strip)
 export const browserHeader = document.getElementById('browser-header') as HTMLDivElement | null;
 export const currentTab = document.getElementById('current-tab') as HTMLDivElement | null;
+
+/////>>>>>>>>>>>>>>>>>>
+export const currentTabLabel = document.getElementById('current-tab-label') as HTMLDivElement | null;
+
+
+export const currentTabHoverContainer = document.getElementById('currtab-hover-container') as HTMLDivElement | null;
+/////<<<<<<<<<<<<<<<<<<
+
 export const currentTabTitle = document.getElementById('current-tab-title') as HTMLSpanElement | null;
 export const currentTabHostname = document.getElementById('current-tab-hostname') as HTMLSpanElement | null;
+export const currentTabCloseBtn = document.getElementById('current-tab-close') as HTMLButtonElement | null;
 export const tabListContainer = document.getElementById('tab-list-container') as HTMLDivElement | null;
+export const tabListLockBtn = document.getElementById('tab-list-lock-btn') as HTMLButtonElement | null;
 export const tabListFoldIcon = document.getElementById('tab-list-fold-icon') as HTMLButtonElement | null;
 export const tabScrollLeftBtn = document.getElementById('tab-scroll-left') as HTMLButtonElement | null;
 export const tabScrollRightBtn = document.getElementById('tab-scroll-right') as HTMLButtonElement | null;

@@ -1,4 +1,4 @@
-import { browserHeader, tabListContainer, tabListFoldIcon, tabListFoldLabel, tabScrollLeftBtn, tabScrollRightBtn, tabsListScroll } from '../dom';
+import { browserHeader, tabListContainer, tabListLockBtn, tabListFoldIcon, tabListFoldLabel, tabScrollLeftBtn, tabScrollRightBtn, tabsListScroll } from '../dom';
 import { tabs, activeTabId } from '../state';
 
 const SCROLL_STEP_PX = 150;
@@ -10,6 +10,7 @@ function updateExpandedState(): void {
   const expanded = isHovering || isLocked;
   if (tabListContainer) tabListContainer.classList.toggle('expanded', expanded);
   if (browserHeader) browserHeader.classList.toggle('tablist-expanded', expanded);
+  if (tabListLockBtn) tabListLockBtn.classList.toggle('locked', isLocked);
 }
 
 // Called by tab-manager after selecting a tab, or the "collapse on tab
@@ -37,7 +38,9 @@ export function updateTabListFoldLabel(): void {
   const nextTitle = nextTab.tabElem.querySelector('.tab-title')?.textContent?.trim() || 'Untitled';
   const hiddenCount = tabs.length - 2;
 
-  tabListFoldLabel.textContent = hiddenCount > 0 ? `${nextTitle} (+${hiddenCount})` : nextTitle;
+  const treatedNextTitle = nextTitle.length > 30 ? nextTitle.substring(0, 30).concat("...") : nextTitle; 
+
+  tabListFoldLabel.textContent = hiddenCount > 0 ? `${treatedNextTitle} (+${hiddenCount})` : treatedNextTitle;
 }
 
 export function initTabListFold(): void {
@@ -52,6 +55,14 @@ export function initTabListFold(): void {
     isHovering = false;
     updateExpandedState();
   });
+
+  if (tabListLockBtn) {
+    tabListLockBtn.addEventListener('click', (e: MouseEvent) => {
+      e.stopPropagation();
+      isLocked = !isLocked;
+      updateExpandedState();
+    });
+  }
 
   if (tabListFoldIcon) {
     tabListFoldIcon.addEventListener('click', (e: MouseEvent) => {

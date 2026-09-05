@@ -17,11 +17,11 @@ export function initModeIndicator(): void {
 
   if (IS_INCOGNITO) {
     modeIndicator.className = 'private';
-    modeIndicator.textContent = '🕶 Private';
+    modeIndicator.textContent = '🕶';
     modeIndicator.title = 'Incognito - nothing is saved. Click to reopen these tabs in a normal (tracked) window.';
   } else {
     modeIndicator.className = 'tracked';
-    modeIndicator.textContent = '⚠ Not Private';
+    modeIndicator.textContent = '⚠';
     modeIndicator.title = 'History and data are being saved. Click to reopen these tabs in an Incognito window.';
   }
 
