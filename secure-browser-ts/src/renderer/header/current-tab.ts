@@ -1,4 +1,4 @@
-import { browserHeader, currentTab, urlBar } from '../dom';
+import { browserHeader, currentTab, currentTabLabel, currentTabCloseBtn, urlBar } from '../dom';
 
 let isHovering = false;
 let isFocused = false;
@@ -13,15 +13,20 @@ function updateExpandedState(): void {
 export function initCurrentTab(): void {
   if (!currentTab) return;
 
-  currentTab.addEventListener('mouseenter', () => {
-    isHovering = true;
-    updateExpandedState();
-  });
+  // Only the label sub-component (title+hostname) is the hover trigger for
+  // expanding into the url bar - hovering elsewhere in the current-tab pill
+  // (padding, the close button's area, etc) does nothing.
+  if (currentTabLabel) {
+    currentTabLabel.addEventListener('mouseenter', () => {
+      isHovering = true;
+      updateExpandedState();
+    });
 
-  currentTab.addEventListener('mouseleave', () => {
-    isHovering = false;
-    updateExpandedState();
-  });
+    currentTabLabel.addEventListener('mouseleave', () => {
+      isHovering = false;
+      updateExpandedState();
+    });
+  }
 
   if (urlBar) {
     urlBar.addEventListener('focus', () => {
@@ -32,6 +37,16 @@ export function initCurrentTab(): void {
     urlBar.addEventListener('blur', () => {
       isFocused = false;
       updateExpandedState();
+    });
+  }
+
+  if (currentTabCloseBtn) {
+    currentTabCloseBtn.addEventListener('click', (e: MouseEvent) => {
+      e.stopPropagation();
+      // Reuses the menu's already-wired close-tab action rather than
+      // importing tab-manager directly here, which already imports from
+      // this module (updateCurrentTabLabel) - avoids a circular import.
+      document.getElementById('menu-close-tab')?.click();
     });
   }
 }

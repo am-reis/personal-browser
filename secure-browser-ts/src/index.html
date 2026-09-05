@@ -41,7 +41,7 @@
       user-select: none;
     }
     #drag-region {
-      width: 108px;
+      width: 54px;
       height: 100%;
       flex-shrink: 0;
       -webkit-app-region: drag;
@@ -66,23 +66,24 @@
       -webkit-app-region: no-drag;
     }
 
-    /* Window controls (custom, replacing the native frame entirely) */
+    /* Window controls (custom, replacing the native frame entirely) - now
+       on the left, before the drag region, at 70% of their previous size */
     #window-controls {
       display: flex;
       align-items: center;
       gap: 2px;
       flex-shrink: 0;
-      margin-left: 4px;
+      margin-right: 4px;
     }
     #window-controls button {
-      width: 30px;
-      height: 26px;
+      width: 21px;
+      height: 18px;
       border: none;
       background: none;
       cursor: pointer;
-      font-size: 12px;
+      font-size: 8px;
       color: #5f6368;
-      border-radius: 6px;
+      border-radius: 5px;
     }
     #window-controls button:hover {
       background: rgba(0, 0, 0, 0.1);
@@ -104,11 +105,32 @@
       transition: flex-basis 0.18s ease, max-width 0.18s ease;
       gap: 2px;
       min-width: 0;
+      margin-right: 10px;
     }
     #tab-list-container.expanded {
       flex: 1 1 auto;
       max-width: none;
       min-width: 200px;
+    }
+    /* Always-visible clickable area: lets the tab list be click-locked open
+       (or closed again) regardless of whether it's currently folded or
+       expanded, without needing to click a specific tab. */
+    #tab-list-lock-btn {
+      flex-shrink: 0;
+      width: 10px;
+      height: 10px;
+      margin: 0 4px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: #bdc1c6;
+      cursor: pointer;
+    }
+    #tab-list-lock-btn:hover {
+      background: #9aa0a6;
+    }
+    #tab-list-lock-btn.locked {
+      background: #1a73e8;
     }
     #tab-list-fold-icon {
       flex-shrink: 1;
@@ -132,15 +154,11 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    #tab-list-container.expanded #tab-list-fold-icon {
-      display: none;
-    }
     #tab-scroll-group {
       display: none;
       flex-shrink: 0;
       align-items: center;
       gap: 0;
-      margin-left: auto;
     }
     #tab-scroll-left, #tab-scroll-right {
       flex-shrink: 0;
@@ -230,22 +248,40 @@
       background-color: rgba(0, 0, 0, 0.1);
     }
 
-    /* Current-tab: collapsed title+hostname label, expands into the full
-       url bar on hover; stays expanded while the url bar has focus. */
+    /* Current-tab: a distinct pill with its own light background - always
+       visible, not just on hover/expand. Only the inner #current-tab-label
+       (title+hostname) is the hover trigger for expanding into the url bar;
+       hovering elsewhere in the pill does nothing. */
     #current-tab {
       display: flex;
       align-items: center;
+      height: 30px;
+      flex: 1 1 auto;
+      min-width: 0;
+      gap: 4px;
+      padding: 0 6px 0 10px;
+      margin: 0 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      position: relative;
+    }
+    #current-tab.expanded {
+      background: rgba(255, 255, 255, 0.85);
+    }
+    #current-tab-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       height: 100%;
       flex: 1 1 auto;
       min-width: 0;
-      gap: 6px;
-      padding: 0 10px;
-      border-radius: 6px;
       cursor: text;
-      position: relative;
+      border-radius: 6px;
+      padding: 0 4px;
     }
-    #current-tab:hover, #current-tab.expanded {
-      background: rgba(255, 255, 255, 0.6);
+    #current-tab-label:hover {
+      background: rgba(0, 0, 0, 0.04);
     }
     #current-tab-title {
       font-size: 12px;
@@ -276,16 +312,37 @@
     #current-tab.expanded #url-bar-container {
       display: flex;
     }
+    #current-tab-close {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 10px;
+      color: #5f6368;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #current-tab-close:hover {
+      background: rgba(0, 0, 0, 0.1);
+    }
+    #current-tab.expanded #current-tab-close {
+      display: none;
+    }
 
     #header-controls {
       display: flex;
       align-items: center;
       gap: 2px;
       flex-shrink: 0;
+      margin-left: 10px;
     }
 
     /* While either side is expanded, it takes the space of its siblings.
-       #drag-region and #window-controls are deliberately never hidden. */
+       #window-controls and #drag-region are deliberately never hidden. */
     #browser-header.address-expanded #tab-list-container,
     #browser-header.address-expanded #header-controls {
       display: none;
@@ -740,18 +797,19 @@
     color: #e8e8ea;
   }
 
-  /* Mode indicator: loud when tracked (normal mode), near-invisible when incognito */
+  /* Mode indicator: loud when tracked (normal mode), near-invisible when
+     incognito. Icon-only (no text label), slightly larger icon. */
   #mode-indicator {
     display: flex;
     align-items: center;
-    gap: 5px;
-    padding: 4px 10px;
+    justify-content: center;
+    width: 30px;
+    height: 26px;
+    padding: 0;
     border-radius: 14px;
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 16px;
     cursor: pointer;
     border: none;
-    white-space: nowrap;
   }
   #mode-indicator.tracked {
     background: #fce8e6;
@@ -770,7 +828,6 @@
     background: transparent;
     color: #6b6f78;
     opacity: 0.45;
-    font-weight: 400;
   }
   #mode-indicator.private:hover {
     opacity: 0.9;
@@ -1059,35 +1116,45 @@
 
   <!-- Browser header: replaces the old separate tab-bar + toolbar -->
   <div id="browser-header">
+    <div id="window-controls">
+      <button id="win-minimize" title="Minimize">─</button>
+      <button id="win-maximize" title="Maximize">▢</button>
+      <button id="win-close" title="Close">✕</button>
+    </div>
+
     <div id="drag-region" title="Drag to move the window">
       <span id="drag-region-icon">⣿⣿⣿</span>
     </div>
 
     <div id="tab-list-container">
+      <button id="tab-list-lock-btn" title="Keep tab list open"></button>
+      <div id="tab-scroll-group">
+        <button id="tab-scroll-left" title="Scroll tabs left">‹</button>
+        <button id="tab-scroll-right" title="Scroll tabs right">›</button>
+      </div>
       <button id="tab-list-fold-icon" title="Tabs">
         <span id="tab-list-fold-label">New Tab</span>
       </button>
       <div id="tabs-list-scroll">
         <div id="tabs-list"></div>
       </div>
-      <div id="tab-scroll-group">
-        <button id="tab-scroll-left" title="Scroll tabs left">‹</button>
-        <button id="tab-scroll-right" title="Scroll tabs right">›</button>
-      </div>
-      <button id="btn-new-tab" title="New Tab (Ctrl+T)">+</button>
     </div>
 
     <div id="current-tab">
-      <span id="current-tab-title">New Tab</span>
-      <span id="current-tab-hostname"></span>
+      <div id="current-tab-label">
+        <span id="current-tab-title">New Tab</span>
+        <span id="current-tab-hostname"></span>
+      </div>
       <div id="url-bar-container">
         <input type="text" id="url-bar" placeholder="Search or enter web address" autocomplete="off" />
         <button id="btn-star" title="Bookmark this tab">☆</button>
         <div id="url-suggestions"></div>
       </div>
+      <button id="current-tab-close" title="Close tab (Ctrl+W)">✕</button>
     </div>
 
     <div id="header-controls">
+    <button id="btn-new-tab" title="New Tab (Ctrl+T)">+</button>
     <button id="btn-back" title="Back (Alt+Left)">←</button>
     <button id="btn-forward" title="Forward (Alt+Right)">→</button>
     <button id="btn-reload" title="Reload (Ctrl+R)">↻</button>
@@ -1098,12 +1165,6 @@
     <button id="btn-downloads" title="Downloads" style="position:relative;">⬇<span id="downloads-badge" class="badge" style="display:none;">0</span></button>
     <button id="btn-settings" title="Settings">⚙</button>
     <button id="btn-menu" title="Customize and control browser">⋮</button>
-    </div>
-
-    <div id="window-controls">
-      <button id="win-minimize" title="Minimize">─</button>
-      <button id="win-maximize" title="Maximize">▢</button>
-      <button id="win-close" title="Close">✕</button>
     </div>
 
     <div id="downloads-panel">
