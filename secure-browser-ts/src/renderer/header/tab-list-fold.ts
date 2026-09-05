@@ -38,7 +38,9 @@ export function updateTabListFoldLabel(): void {
   const nextTitle = nextTab.tabElem.querySelector('.tab-title')?.textContent?.trim() || 'Untitled';
   const hiddenCount = tabs.length - 2;
 
-  tabListFoldLabel.textContent = hiddenCount > 0 ? `${nextTitle} (+${hiddenCount})` : nextTitle;
+  const treatedNextTitle = nextTitle.length > 30 ? nextTitle.substring(0, 30).concat("...") : nextTitle; 
+
+  tabListFoldLabel.textContent = hiddenCount > 0 ? `${treatedNextTitle} (+${hiddenCount})` : treatedNextTitle;
 }
 
 export function initTabListFold(): void {

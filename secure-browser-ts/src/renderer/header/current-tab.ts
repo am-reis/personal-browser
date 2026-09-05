@@ -1,4 +1,4 @@
-import { browserHeader, currentTab, currentTabLabel, currentTabCloseBtn, urlBar } from '../dom';
+import { browserHeader, currentTab, currentTabLabel, currentTabCloseBtn, urlBar, currentTabHoverContainer } from '../dom';
 
 let isHovering = false;
 let isFocused = false;
@@ -6,27 +6,35 @@ let isFocused = false;
 function updateExpandedState(): void {
   const expanded = isHovering || isFocused;
 
-  if (currentTab) currentTab.classList.toggle('expanded', expanded);
   if (browserHeader) browserHeader.classList.toggle('address-expanded', expanded);
+  if (currentTab) currentTab.classList.toggle('expanded', expanded);
+  //Hide the label when expanded
+   
+  if (currentTabLabel) currentTabLabel.style.display = expanded ? 'none':'block' ;
+   
+  //remove the label while the url bar is expanded
 }
 
 export function initCurrentTab(): void {
   if (!currentTab) return;
 
-  // Only the label sub-component (title+hostname) is the hover trigger for
+  // Only the subcontainer (#currtab-hover-container) is the hover trigger for
   // expanding into the url bar - hovering elsewhere in the current-tab pill
   // (padding, the close button's area, etc) does nothing.
-  if (currentTabLabel) {
-    currentTabLabel.addEventListener('mouseenter', () => {
+  if (currentTabHoverContainer) {
+    
+    currentTabHoverContainer.addEventListener('mouseenter', () => {
       isHovering = true;
       updateExpandedState();
     });
 
-    currentTabLabel.addEventListener('mouseleave', () => {
+    currentTabHoverContainer.addEventListener('mouseleave', () => {
       isHovering = false;
       updateExpandedState();
     });
+
   }
+
 
   if (urlBar) {
     urlBar.addEventListener('focus', () => {
@@ -37,6 +45,17 @@ export function initCurrentTab(): void {
     urlBar.addEventListener('blur', () => {
       isFocused = false;
       updateExpandedState();
+    });
+
+    urlBar.addEventListener('keydown', (event) => {
+      console.log('urlBar:keydown:key is=',event.key)
+      if (event.key === 'Enter' || //return
+        event.key === 'Escape' ||  //scape
+        event.key === 'Tab'     //tab
+      ) {
+        isFocused = false;
+        updateExpandedState();
+      }
     });
   }
 
@@ -56,7 +75,10 @@ export function initCurrentTab(): void {
 export function updateCurrentTabLabel(title: string, url: string): void {
   const titleEl = document.getElementById('current-tab-title');
   const hostnameEl = document.getElementById('current-tab-hostname');
-  if (titleEl) titleEl.textContent = title || 'New Tab';
+
+  const treatedTitle = title.length > 30 ? title.substring(0, 30).concat("..."): title; 
+
+  if (titleEl) titleEl.textContent = treatedTitle|| 'New Tab';
 
   if (hostnameEl) {
     try {

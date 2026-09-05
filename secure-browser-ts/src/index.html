@@ -71,9 +71,9 @@
     #window-controls {
       display: flex;
       align-items: center;
-      gap: 2px;
+      gap: 1px;
       flex-shrink: 0;
-      margin-right: 4px;
+      margin-right: 3px;
     }
     #window-controls button {
       width: 21px;
@@ -81,7 +81,7 @@
       border: none;
       background: none;
       cursor: pointer;
-      font-size: 8px;
+      font-size: 9px;
       color: #5f6368;
       border-radius: 5px;
     }
@@ -249,8 +249,7 @@
     }
 
     /* Current-tab: a distinct pill with its own light background - always
-       visible, not just on hover/expand. Only the inner #current-tab-label
-       (title+hostname) is the hover trigger for expanding into the url bar;
+       visible, not just on hover/expand. Only the inner #currtab-hover-container is the hover trigger for expanding into the url bar;
        hovering elsewhere in the pill does nothing. */
     #current-tab {
       display: flex;
@@ -268,6 +267,7 @@
     }
     #current-tab.expanded {
       background: rgba(255, 255, 255, 0.85);
+      align-items: center;
     }
     #current-tab-label {
       display: flex;
@@ -283,6 +283,27 @@
     #current-tab-label:hover {
       background: rgba(0, 0, 0, 0.04);
     }
+
+    /*>>>>>>>>>>>>>>>>>>> #currtab-hover-container*/
+     #currtab-hover-container {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      max-width: 90%;
+      min-width: 54px;
+      flex: 1 1 auto;
+      min-width: 0;
+      cursor: text;
+      border-radius: 6px;
+      padding: 0 4px;
+    }
+     #currtab-hover-container:hover {
+      background: rgba(0, 0, 0, 0.04);
+    }
+    /*<<<<<<<<<<<<<<<<<<< #currtab-hover-container*/
+
+
     #current-tab-title {
       font-size: 12px;
       font-weight: 500;
@@ -312,6 +333,8 @@
     #current-tab.expanded #url-bar-container {
       display: flex;
     }
+
+  
     #current-tab-close {
       flex-shrink: 0;
       width: 18px;
@@ -329,9 +352,29 @@
     #current-tab-close:hover {
       background: rgba(0, 0, 0, 0.1);
     }
-    #current-tab.expanded #current-tab-close {
+
+     #current-tab-button {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 10px;
+      color: #5f6368;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* #current-tab.expanded #current-tab-close {
+      display: none;
+    } */
+
+    #current-tab.expanded #current-tab-button {
       display: none;
     }
+    
 
     #header-controls {
       display: flex;
@@ -509,6 +552,7 @@
     position: relative;
     display: flex;
     align-items: center;
+    max-width: 80%;
   }
   #url-bar {
     width: 100%;
@@ -1141,16 +1185,20 @@
     </div>
 
     <div id="current-tab">
-      <div id="current-tab-label">
-        <span id="current-tab-title">New Tab</span>
-        <span id="current-tab-hostname"></span>
+      <div id="currtab-hover-container" >
+        <div id="current-tab-label">
+          <span id="current-tab-title">New Tab</span>
+          <span id="current-tab-hostname"></span>
+        </div>
+        <div id="url-bar-container">
+          <input type="text" id="url-bar" placeholder="Search or enter web address" autocomplete="off" />
+          <div id="url-suggestions"></div>
+        </div>
       </div>
-      <div id="url-bar-container">
-        <input type="text" id="url-bar" placeholder="Search or enter web address" autocomplete="off" />
+      <div id="current-tab-button">
+        <button id="current-tab-close" title="Close tab (Ctrl+W)">✕</button>
         <button id="btn-star" title="Bookmark this tab">☆</button>
-        <div id="url-suggestions"></div>
       </div>
-      <button id="current-tab-close" title="Close tab (Ctrl+W)">✕</button>
     </div>
 
     <div id="header-controls">
